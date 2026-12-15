@@ -266,27 +266,15 @@ void main(){
       io.observe(sec);
     }
   }
-  if (!still) $$("[data-ink]").forEach((p) => {
-    const words = p.textContent.trim().split(/\s+/);
-    p.innerHTML = "";
-    const sr = document.createElement("span");
-    sr.className = "sr";
-    sr.textContent = words.join(" ");
-    p.append(sr);
-    const sp = words.map((w) => {
-      const s = document.createElement("span");
-      s.style.display = "inline-block";
-      s.setAttribute("aria-hidden", "true");
-      s.textContent = w;
-      p.append(s, " ");
-      return s;
-    });
-    onScroll(() => {
-      const b = p.getBoundingClientRect(), q = clamp((innerHeight * 0.86 - b.top) / (innerHeight * 0.34));
-      sp.forEach((s, i) => {
-        s.style.opacity = String(0.16 + 0.84 * clamp(q * (words.length + 1) - i));
-      });
-    });
+  if (!still) $$("[data-write]").forEach((p) => {
+    p.classList.add("js-write");
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        io.disconnect();
+        p.classList.add("is-in");
+      }
+    }, { threshold: 0.55 });
+    io.observe(p);
   });
   $$("[data-threads]").forEach((host) => {
     const c = document.createElement("canvas");

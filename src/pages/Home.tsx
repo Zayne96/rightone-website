@@ -1,4 +1,4 @@
-import { useState } from 'react'; import { Link } from '../router'; import { img, tees, values } from '../data'; import Placeholder, { Price } from '../components/Placeholder'; import { RighteousList, SewnEmblem, SprayMark } from '../components/Moments'; import { OriginLine } from '../bits/InkWords'; import ArchBand from '../bits/ArchBand'; import GoldThreads from '../bits/GoldThreads';
+import { useState } from 'react'; import { Link } from '../router'; import { img, tees, values } from '../data'; import Placeholder, { Price } from '../components/Placeholder'; import { RighteousList, SewnEmblem, SprayMark } from '../components/Moments'; import Couplet from '../components/Couplet'; import ArchBand from '../bits/ArchBand'; import GoldThreads from '../bits/GoldThreads';
 function Rail() {
   const [on, setOn] = useState<string | null>(null);
   return <ul className={`rail ${on ? 'rail-on' : ''}`} onPointerLeave={() => setOn(null)}>{tees.map(t => <li key={t.slug} className={on === t.slug ? 'on' : ''} onPointerEnter={e => e.pointerType !== 'touch' && setOn(t.slug)}>
@@ -8,7 +8,7 @@ export default function Home() {
   return <>
     <section className="hero"><picture><source media="(max-width: 760px)" srcSet={img('hero-tall.webp')} /><img className="hero-img" src={img('hero-wide.webp')} alt="Three men in RightOne tees, Right is Right in black, Respect in white and Cool Calm Collected in taupe, standing on stone steps in low sun" width={1916} height={821} fetchPriority="high" /></picture>
       <div className="hero-wall"><SprayMark /></div><div className="hero-cta"><p>Premium streetwear from Cape Town.</p><Link to="/shop" className="btn">Shop the Collection</Link></div></section>
-    <section className="said"><OriginLine /></section>
+    <section className="said"><Couplet /></section>
     <SewnEmblem />
     <section className="drop"><div className="drop-h"><h2 className="bl">The collection</h2><p>Four tees. Quiet in front, with the statement on the back.</p><Link to="/shop" className="st">See all four</Link></div><Rail /></section>
     <section className="worn"><div className="worn-t"><h2 className="bl">Worn from behind</h2><p>Most people will read these tees after you’ve walked past.</p></div>

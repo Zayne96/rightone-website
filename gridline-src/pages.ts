@@ -81,8 +81,11 @@ ${footer}
 </body>
 </html>
 `;
-const origin = (a: string, b: string) => `<p class="${a} sc" data-ink>Before RightOne was stitched into fabric,</p>
-<p class="${b} bl" data-ink>it was sprayed onto concrete.</p>`;
+const couplet = `<div class="said-lines" data-write>
+  <p class="said-top bl">Sprayed on concrete.</p>
+  <p class="said-end bl">Stitched into fabric.</p>
+</div>`;
+const storyLine = '<p class="story-line bl">Before RightOne was stitched into fabric, it was sprayed onto concrete.</p>';
 const wayne = 'Wayne, founder of RightOne, in a black tee with a silver cross, in front of stone arches';
 const home = page('RightOne | Premium streetwear from Cape Town', '/', `<section class="hero">
   <img class="hero-img" src="img/hero-wide.webp" width="1916" height="821" alt="Three men in RightOne tees, Right is Right in black, Respect in white and Cool Calm Collected in taupe, standing on stone steps in low sun">
@@ -100,7 +103,7 @@ const home = page('RightOne | Premium streetwear from Cape Town', '/', `<section
   </div>
 </section>
 <section class="said">
-${origin('said-script', 'said-black')}
+${couplet}
 </section>
 <section class="sewn" data-sew>
   <div class="sewn-pin">
@@ -291,7 +294,7 @@ const about = page('Our Story | RightOne', '/about', `<section class="shift" dat
       <figcaption class="caption">Wayne | Founder &amp; Creative Director</figcaption>
     </figure>
     <div class="story-text">
-      ${origin('story-script', 'story-black')}
+      ${storyLine}
       <div class="prose">
         <p>While studying in Durban, Wayne was introduced to graffiti by his late cousin, Delon Moody. Its raw energy drew him in. Here was a way to take an idea, give it a shape and leave something unmistakably yours in the world.</p>
         <p>Wayne chose the tag <b>RytOne</b>.</p>

@@ -1,7 +1,7 @@
 /* RightOne, Gridline edition. Plain script, no framework.
    Every page works and looks finished without it; this adds the motion, the cart and the forms.
    It finds things by data- attributes, so classes can be renamed freely in Gridline.
-   TeeTurn, GoldThreads, ArchBand, InkWords and the menu are reworked from React Bits (MIT + Commons Clause, David Haz). */
+   TeeTurn, GoldThreads, ArchBand and the menu are reworked from React Bits (MIT + Commons Clause, David Haz). */
 import { createReveal, calm, type Reveal } from '../src/reveal';
 const A = (n: string) => (window as any).RO_ASSETS?.[n] ?? `img/${n}`;
 const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s); const $$ = <T extends HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
@@ -30,9 +30,8 @@ addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimatio
         const tick = () => { const g = goal(); cur += (g - cur) * .16; if (Math.abs(g - cur) < .0006) cur = g; r.set(cur); txt?.classList.toggle('is-in', cur > .9); if (cur > .995 && !shone) { shone = true; tween(1500, 0, v => r.sheen(-.1 + v * 1.6), () => r.sheen(-1)); } if (cur < .9) shone = false; raf = cur === g ? 0 : requestAnimationFrame(tick); };
         onScroll(() => { const b = sec.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0 && !raf) raf = requestAnimationFrame(tick); else if (b.bottom <= 0 && cur !== 1 && !raf) raf = requestAnimationFrame(tick); }); }).catch(off); void pin; }, { root: document, rootMargin: '120% 0px' }); io.observe(sec); } }
 
-/* ink: words darken in reading order */
-if (!still) $$('[data-ink]').forEach(p => { const words = p.textContent!.trim().split(/\s+/); p.innerHTML = ''; const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = words.join(' '); p.append(sr); const sp = words.map(w => { const s = document.createElement('span'); s.style.display = 'inline-block'; s.setAttribute('aria-hidden', 'true'); s.textContent = w; p.append(s, ' '); return s; });
-  onScroll(() => { const b = p.getBoundingClientRect(), q = clamp((innerHeight * .86 - b.top) / (innerHeight * .34)); sp.forEach((s, i) => { s.style.opacity = String(.16 + .84 * clamp(q * (words.length + 1) - i)); }); }); });
+/* write: each line is drawn once, left to right, then stays put */
+if (!still) $$('[data-write]').forEach(p => { p.classList.add('js-write'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); p.classList.add('is-in'); } }, { threshold: .55 }); io.observe(p); });
 
 /* one gold thread of nine strands */
 $$('[data-threads]').forEach(host => { const c = document.createElement('canvas'); c.className = 'js-threads'; c.setAttribute('aria-hidden', 'true'); host.prepend(c); const x = c.getContext('2d')!; const level = parseFloat(host.dataset.threads || '.5'); let w = 0, h = 0, raf = 0, on = false, t = 0, mx = .5, my = .5, pull = 0, want = 0; const N = 9;
