@@ -40,7 +40,7 @@
 .spray-img { width: 100%; aspect-ratio: 1400/455; }
 .spray-script { width: 82%; margin: -0.2vw 0 0 6%; }
 .hero-cta { position: absolute; left: clamp(1.15rem, 4vw, 4rem); top: 25.2vw; display: grid; justify-items: start; gap: 1.1rem; }
-.hero-text { font-size: clamp(1rem, 1.25vw, 1.3rem); font-weight: 500; }
+.hero-text { font-size: clamp(1rem, 1.25vw, 1.3rem); font-weight: 500; max-width: 28vw; text-wrap: balance; }
 .said { padding: clamp(5rem, 12vw, 11rem) clamp(1.15rem, 4vw, 4rem); }
 .said-script { font-size: clamp(2rem, 4.9vw, 7rem); color: #80611a; }
 .said-black { font-size: clamp(3.7rem, 9.35vw, 13.5rem); margin-top: 0.12em; }
@@ -225,7 +225,7 @@
 .hero-wall { left: 6vw; top: 3.2vh; width: 88vw; }
 .spray-script { width: 74%; margin: -1.5vw auto 0; filter: brightness(0.62); }
 .hero-cta { position: static; padding: 1.1rem 1.15rem 0; justify-items: stretch; gap: 0.8rem; }
-.hero-text { text-align: center; }
+.hero-text { text-align: center; max-width: none; }
 .sewn-pin { height: auto; padding-bottom: 2.2rem; }
 .sewn-img { height: 92vw; object-position: 54% 50%; }
 .sewn-text { position: static; max-width: none; padding: 1rem 1.15rem 0; gap: 0.2rem; }
