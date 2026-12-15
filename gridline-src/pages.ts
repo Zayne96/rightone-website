@@ -70,6 +70,14 @@ const page = (title: string, cur: string, main: string, desc = 'RightOne is prem
 <meta name="theme-color" content="#F3EEE5">
 <meta name="description" content="${desc}">
 <title>${title}</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RightOne">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:image" content="https://zayne96.github.io/rightone-website/gridline/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -169,7 +177,7 @@ ${values.map((v, i) => `    <li class="vals-${['one', 'two', 'three'][i]}">
   </div>
 </section>
 <div class="arch" aria-hidden="true" data-arch>
-  <svg class="arch-svg" viewBox="0 0 1440 300"><path id="arch-path" d="M-120,290 Q720,40 1560,290" fill="none"/><text xml:space="preserve"><textPath href="#arch-path">Stay True. Stay Righteous.   Stay True.</textPath></text></svg>
+  <svg class="arch-svg" viewBox="0 0 1440 300"><path id="arch-path" d="M-120,290 Q720,40 1560,290" fill="none" stroke="none"/><text xml:space="preserve"><textPath href="#arch-path">Stay True. Stay Righteous.   Stay True.</textPath></text></svg>
 </div>
 <section class="list" id="list">
   <div class="list-wall" aria-hidden="true">

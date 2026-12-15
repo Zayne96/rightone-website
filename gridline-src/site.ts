@@ -34,7 +34,7 @@ addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimatio
         onScroll(() => { const b = sec.getBoundingClientRect(); if (b.top < innerHeight && b.bottom > 0 && !raf) raf = requestAnimationFrame(tick); else if (b.bottom <= 0 && cur !== 1 && !raf) raf = requestAnimationFrame(tick); }); }).catch(off); void pin; }, { root: document, rootMargin: '120% 0px' }); io.observe(sec); } }
 
 /* write: each line is drawn once, left to right, then stays put */
-if (!still) $$('[data-write]').forEach(p => { p.classList.add('js-write'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); p.classList.add('is-in'); } }, { threshold: .55 }); io.observe(p); });
+if (!still) $$('[data-write]').forEach(p => { p.classList.add('js-write'); const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); p.classList.add('is-in'); } }, { threshold: .38 }); setTimeout(() => io.observe(p), scrollY < 40 && $('[data-spray]') ? 2600 : 0); });
 
 /* one gold thread of nine strands */
 $$('[data-threads]').forEach(host => { const c = document.createElement('canvas'); c.className = 'js-threads'; c.setAttribute('aria-hidden', 'true'); host.prepend(c); const x = c.getContext('2d')!; const level = parseFloat(host.dataset.threads || '.5'); let w = 0, h = 0, raf = 0, on = false, t = 0, mx = .5, my = .5, pull = 0, want = 0; const N = 9;

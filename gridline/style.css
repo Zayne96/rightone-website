@@ -45,7 +45,7 @@
 .hero-cta { position: absolute; left: calc(clamp(1.15rem, 4vw, 4rem) - 1.83vw); top: 22vw; width: 30.4vw; display: grid; justify-items: center; gap: clamp(0.7rem, 1.35vw, 1.5rem); }
 .hero-orn { width: 58%; }
 .hero-text { font-size: clamp(0.72rem, 1.02vw, 1.15rem); font-weight: 600; letter-spacing: 0.17em; line-height: 1.65; text-transform: uppercase; text-align: center; }
-.said { display: grid; justify-items: center; padding: clamp(4.5rem, 8vw, 8rem) clamp(1.15rem, 4vw, 4rem); }
+.said { display: grid; justify-items: center; padding: clamp(3rem, 4.4vw, 4.6rem) clamp(1.15rem, 4vw, 4rem) clamp(4rem, 7vw, 7rem); }
 .said-lines { font-size: clamp(4rem, 10vw, 14rem); }
 .said-top { line-height: 0.98; letter-spacing: -0.042em; word-spacing: -0.05em; white-space: nowrap; }
 .said-end { line-height: 0.98; letter-spacing: -0.027em; word-spacing: -0.05em; white-space: nowrap; }
@@ -53,8 +53,8 @@
 .sewn-pin { position: relative; height: 100vh; overflow: hidden; }
 .sewn-img { width: 100%; height: 100%; object-fit: cover; }
 .sewn-text { position: absolute; left: clamp(1.15rem, 4vw, 4rem); bottom: clamp(2rem, 7vh, 5rem); max-width: 34vw; display: grid; gap: 0.7rem; justify-items: start; }
-.sewn-title { font-size: clamp(3rem, 6.5vw, 8rem); line-height: 0.9; }
-.sewn-line { color: #C9A74C; font-size: clamp(2.1rem, 4vw, 4.8rem); margin-bottom: 0.9rem; }
+.sewn-title { font-size: clamp(3rem, 5.9vw, 7.4rem); line-height: 0.9; }
+.sewn-line { color: #C9A74C; font-size: clamp(2.1rem, 3.6vw, 4.4rem); margin-bottom: 0.9rem; }
 .drop { padding-top: clamp(4.5rem, 8.5vw, 8rem); overflow: hidden; }
 .drop-head { padding: 0 clamp(1.15rem, 4vw, 4rem); display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 1rem clamp(1.5rem, 4vw, 4rem); }
 .drop-title { font-size: clamp(3.8rem, 10vw, 11rem); margin-left: -0.05em; }
@@ -72,9 +72,9 @@
 .worn-text { grid-column: 6/13; grid-row: 1; padding-bottom: clamp(1rem, 2.5vw, 2.5rem); }
 .worn-title { font-size: clamp(3.4rem, 8.2vw, 9.6rem); margin: 0 0 1.1rem -0.02em; }
 .worn-copy { max-width: 30rem; }
-.worn-a { grid-column: 1/6; grid-row: 1/3; min-height: 50vw; }
+.worn-a { grid-column: 1/6; grid-row: 1/3; min-height: 36vw; }
 .worn-b { grid-column: 6/10; grid-row: 2; }
-.worn-c { grid-column: 10/13; grid-row: 2; min-height: max(15rem, 23vw); align-self: end; }
+.worn-c { grid-column: 10/13; grid-row: 2; align-self: stretch; }
 .vals { background: #080808; color: #F3EEE5; position: relative; overflow: hidden; }
 .vals-list { position: relative; list-style: none; padding: clamp(4rem, 9vw, 8rem) clamp(1.15rem, 4vw, 4rem); }
 .vals-two { padding-left: 21vw; }
@@ -94,7 +94,7 @@
 .founder-copy { max-width: 34rem; margin-bottom: 1rem; }
 .founder-btn { margin-top: 1rem; }
 .arch { overflow: hidden; margin-top: clamp(2rem, 5vw, 5rem); }
-.arch-svg { display: block; width: max(100%, 56rem); margin-left: min(0px, calc((100vw - 56rem) / 2)); max-width: none; font-family: "Manufacturing Consent"; font-size: 150px; fill: #080808; }
+.arch-svg { display: block; width: max(100%, 56rem); margin-left: min(0px, calc((100vw - 56rem) / 2)); max-width: none; font-family: "Manufacturing Consent"; font-size: 158px; letter-spacing: -5px; fill: #080808; stroke: #080808; stroke-width: 2.4px; }
 .list { position: relative; display: grid; grid-template-columns: 7fr 5fr; background: linear-gradient(rgb(243 238 229 / .38), rgb(243 238 229 / .38)), #eadbc0 url(img/plaster.webp) center/cover; }
 .list-wall { container-type: inline-size; display: grid; place-items: center; min-height: 38rem; overflow: hidden; padding: 2rem 1rem; }
 .list-name { white-space: nowrap; line-height: 1.25; color: #0c0a08; transform: rotate(-4deg); font-size: min(11cqw, 15rem); opacity: 0.17; }
@@ -253,9 +253,10 @@
 .rail-low { transform: none; }
 .worn { grid-template-columns: 1fr; grid-template-rows: auto; }
 .worn-text { grid-column: 1/-1; grid-row: auto; }
-.worn-a { grid-column: 1/-1; grid-row: auto; aspect-ratio: 4/5; min-height: 0; }
-.worn-b { grid-column: 1/-1; grid-row: auto; margin-left: 22vw; aspect-ratio: 4/5; }
-.worn-c { grid-column: 1/-1; grid-row: auto; margin-right: 30vw; aspect-ratio: 1; }
+.worn { grid-template-columns: 1fr 1fr; }
+.worn-a { grid-column: 1/-1; grid-row: auto; aspect-ratio: 5/4; min-height: 0; }
+.worn-b { grid-column: 1; grid-row: auto; }
+.worn-c { grid-column: 2; grid-row: auto; }
 .vals-two { padding-left: 0; }
 .vals-three { padding-left: 0; }
 .vals-img-respect { width: 66vw; }
@@ -396,5 +397,5 @@ dialog::backdrop { background: rgb(8 8 8 / .55); }
 .js-write.is-in > * + * { transition-delay: 0.4s; }
 .skip { position: absolute; left: 1rem; top: -5rem; background: #080808; color: #F3EEE5; padding: 0.7rem 1rem; z-index: 30; }
 .skip:focus { top: 0.6rem; }
-@media (max-width: 767px) { .sewn.js-live { height: 280vh; } .sewn.js-live .sewn-text { position: absolute; padding: 0; bottom: 1.6rem; left: 1.15rem; right: 1.15rem; } }
+@media (max-width: 767px) { .sewn.js-live { height: 280vh; } .sewn.js-live .sewn-text { position: absolute; padding: 0; bottom: 1.6rem; left: 1.15rem; right: 1.15rem; } .sewn.js-live .sewn-pin .js-canvas { height: calc(100svh - 14.5rem); -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

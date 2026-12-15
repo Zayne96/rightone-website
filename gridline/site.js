@@ -284,8 +284,8 @@ void main(){
         io.disconnect();
         p.classList.add("is-in");
       }
-    }, { threshold: 0.55 });
-    io.observe(p);
+    }, { threshold: 0.38 });
+    setTimeout(() => io.observe(p), scrollY < 40 && $("[data-spray]") ? 2600 : 0);
   });
   $$("[data-threads]").forEach((host) => {
     const c = document.createElement("canvas");
