@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'; import { Link } from '../router'; import { img, values } from '../data'; import { calm } from '../reveal'; import Placeholder from '../components/Placeholder'; import GoldThreads from '../bits/GoldThreads';
+import { useEffect, useRef, useState, type CSSProperties } from 'react'; import { Link } from '../router'; import { img, values } from '../data'; import { calm } from '../reveal'; import Drawn from '../components/Drawn'; import Placeholder from '../components/Placeholder'; import GoldThreads from '../bits/GoldThreads';
 /* RytOne becomes Righteous One becomes RightOne. The shared letters never leave; the others open and close between them. */
 const parts: [string, number[]][] = [['R', [1, 1, 1]], ['y', [1, 0, 0]], ['igh', [0, 1, 1]], ['t', [1, 1, 1]], ['eous ', [0, 1, 0]], ['One', [1, 1, 1]]]; const names = ['RytOne', 'Righteous One', 'RightOne'];
 function NameShift() {
@@ -19,7 +19,7 @@ export function About() {
 function Word({ id, word }: { id: string; word: string }) {
   const ref = useRef<HTMLHeadingElement>(null); const [hot, setHot] = useState(-9);
   useEffect(() => { if (id !== 'integrity' || calm()) return; const f = () => { const r = ref.current!.getBoundingClientRect(); ref.current!.style.setProperty('--off', String(Math.max(0, Math.min(1, (r.top - innerHeight * .3) / (innerHeight * .6))))); }; f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, [id]);
-  return <h2 ref={ref} className={`bl word word-${id}`} aria-label={word} onPointerLeave={() => setHot(-9)}>{[...word].map((c, i) => <span key={i} aria-hidden="true" onPointerEnter={() => id === 'respect' && setHot(i)} style={{ '--r': id === 'respect' ? Math.max(0, 1 - Math.abs(i - hot) * .38) : 0, '--k': [-.9, .6, -.4, 1, -.7, .5, -1, .8, -.3][i] } as CSSProperties}>{c}</span>)}</h2>;
+  return <h2 ref={ref} className={`word word-${id}`} onPointerLeave={() => setHot(-9)}><Drawn id={id} word={word} onLetter={i => id === 'respect' && setHot(i)} letter={i => ({ '--r': id === 'respect' ? Math.max(0, 1 - Math.abs(i - hot) * .38) : 0, '--k': [-.9, .6, -.4, 1, -.7, .5, -1, .8, -.3][i] } as CSSProperties)} /></h2>;
 }
 export function Values() {
   return <div className="values"><header className="values-h"><h1 className="bl">Our Values</h1><p className="sc">A standard for life.</p></header>

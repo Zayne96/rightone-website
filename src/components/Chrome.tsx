@@ -8,14 +8,14 @@ export const Socials = () => <ul className="socials">{socials.map(([n, u]) => <l
 export function Header() {
   const { path } = useRoute(); const bag = useBag(); const [menu, setMenu] = useState(false); const [hide, setHide] = useState(false);
   useEffect(() => { let l = scrollY; const f = () => { const y = scrollY; if (Math.abs(y - l) < 6) return; setHide(y > l && y > 160); l = y; }; addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  return <header className={`head ${hide && !menu ? 'head-up' : ''}`}>
+  return <><div className="strip"><span>Stay True.</span><svg className="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor" /></svg><span>Stay Righteous.</span></div><header className={`head ${hide && !menu ? 'head-up' : ''}`}>
     <a className="skip" href="#main" onClick={e => { e.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
     <button className="plain menu-btn" onClick={() => setMenu(true)} aria-haspopup="dialog">Menu</button>
     <nav className="head-nav" aria-label="Main">{nav.map(([n, to]) => <Link key={to} to={to} className="st" aria-current={path === to || (to === '/shop' && path.startsWith('/shop')) ? 'page' : undefined}>{n}</Link>)}</nav>
     <Link to="/" className="head-logo" aria-label="RightOne, home"><Mark svg={wordmark} /></Link>
     <div className="head-right"><Socials /><button className="plain bag-btn" onClick={() => bag.setOpen(true)} aria-haspopup="dialog">Cart<span className={bag.count ? 'bag-n' : 'bag-n bag-0'}>{bag.count}</span></button></div>
     <ThreadMenu open={menu} onClose={() => setMenu(false)} path={path} />
-  </header>;
+  </header></>;
 }
 export function BagDrawer() {
   const bag = useBag(); const ref = useRef<HTMLDialogElement>(null); const { path } = useRoute();

@@ -26,7 +26,7 @@ export function SewnEmblem() {
   }, [flat]);
   return <section ref={sec} className={`sewn ${flat ? 'sewn-flat' : ''}`} aria-label="The RightOne emblem, embroidered in ivory and gold on black cloth"><div className="sewn-pin">
     {flat ? <img src={img('emblem-sewn.webp')} alt="" /> : <canvas ref={cv} aria-hidden="true" />}
-    <div ref={txt} className={`sewn-text ${flat ? 'in' : ''}`}><h2 className="bl">More Than Streetwear.</h2><p className="sc">A Standard for Life.</p><Link to="/about" className="st">Read our story</Link></div>
+    <div ref={txt} className={`sewn-text ${flat ? 'in' : ''}`}><h2 className="bl">More Than Streetwear.</h2><p className="sc">A Standard for Life.</p><Link to="/about" className="btn btn-line">Our story</Link></div>
   </div></section>;
 }
 /** The Righteous List. The first name goes up on the wall as it is typed and never leaves this screen. */
