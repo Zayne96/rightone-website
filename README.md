@@ -3,13 +3,17 @@
 Design preview for RightOne, premium streetwear from Cape Town. Nothing can be bought yet and the forms do not send anything.
 
 - Run it: `npm install`, then `npm run dev`
-- Build it: `npm run build`. The finished site goes into `docs/`, which is the folder GitHub Pages serves.
+- Build it: `npm run build`. The finished React site goes into `docs/`.
+
+## Live addresses
+- `https://zayne96.github.io/rightone-website/` opens the Gridline edition
+- `https://zayne96.github.io/rightone-website/docs/` is the React edition
 
 ## Replacing placeholders
 - **Prices:** set `price` for each tee in `src/data.ts`, as a number in rand. It updates everywhere.
 - **Photos:** search for `<Placeholder` in `src/pages`. Each one says which photo belongs there.
 - **Fabric, fit, delivery, policies:** search for `<Todo>` in `src/pages`.
-- **Search engines:** the preview is hidden from them. Remove the `robots` line in `index.html` at launch.
+- **Search engines:** the preview is hidden from them. Remove the `robots` line in `index.html`, `react.html` and the pages in `gridline/` at launch.
 
 See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
 
@@ -17,7 +21,7 @@ See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
 `gridline/` is the same design as plain HTML, one stylesheet and one script, made to be opened and edited in [Gridline](https://zayne96.github.io/gridline/).
 
 - It is built from `gridline-src/` with `node gridline-src/build.mjs`. Running that again overwrites edits made in Gridline, so treat `gridline/` as the master once you start editing there.
-- Once this repository is public with GitHub Pages on (main branch, root folder), import `https://zayne96.github.io/rightone-website/gridline/`. All pages then appear in Gridline's page menu and Publish saves back here.
+- It is live on GitHub Pages (main branch, root folder). In Gridline, import `https://zayne96.github.io/rightone-website/gridline/`. All pages then appear in Gridline's page menu and Publish saves back here.
 - Changes in `gridline/` do not reach the React version in `src/`, or the other way round.
 
 ### Temporary preview link
