@@ -2,7 +2,7 @@
    Every page works and looks finished without it; this adds the motion, the cart and the forms.
    It finds things by data- attributes, so classes can be renamed freely in Gridline.
    TeeTurn, GoldThreads, ArchBand and the menu are reworked from React Bits (MIT + Commons Clause, David Haz). */
-import { createReveal, calm, type Reveal } from '../src/reveal'; import { mountTag } from '../src/paint'; import { mountStone } from '../src/stone';
+import { createReveal, calm, type Reveal } from '../src/reveal'; import { mountTag } from '../src/paint'; import { mountThread } from '../src/thread';
 const A = (n: string) => (window as any).RO_ASSETS?.[n] ?? `img/${n}`;
 const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s); const $$ = <T extends HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const still = calm(); const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -50,8 +50,8 @@ $$('[data-threads]').forEach(host => { const c = document.createElement('canvas'
 /* RytOne goes up freehand, is rolled over, becomes Righteous One, and ends as the supplied logo through a stencil */
 { const sec = $('[data-captions]'), host = $('[data-tag]'); if (sec && host && !still) { const cap = $('.shift-caption', sec), caps = sec.dataset.captions!.split('|'), im = host.querySelector('img')!; im.style.opacity = '0'; sec.classList.add('js-live'); mountTag(sec, host, A('rightone-ink.webp'), n => { if (cap) cap.textContent = caps[n]; }).then(off => { if (off) im.remove(); else { im.style.opacity = ''; sec.classList.remove('js-live'); } }).catch(() => { im.style.opacity = ''; sec.classList.remove('js-live'); }); } }
 
-/* the values, cut into black stone */
-{ const host = $('[data-stone]'); if (host && !still) { const w = $$('[data-carve]', host); if (w.length === 3) mountStone(host, w, w.map(e => A(e.dataset.carve!)), $$('.vals-line', host)); } }
+/* one gold thread, pulled through the three values */
+{ const host = $('[data-thread]'); if (host && !still) mountThread(host); }
 
 /* Respect lifts its neighbours. Integrity falls into line. */
 if (!still) $$('[data-word]').forEach(h => { const id = h.dataset.word; if (id === 'loyalty') return; const L = $$('path', h); L.forEach(s => s.classList.add('js-letter'));

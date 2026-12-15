@@ -27,6 +27,9 @@ const social = (cls = '') => `<ul class="${cls ? cls + ' ' : ''}socials">
 ${socials.map(([n, u]) => `  <li><a class="social" href="${u}" target="_blank" rel="noreferrer" aria-label="RightOne on ${n}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${icon[n].path}" fill="currentColor"/></svg></a></li>`).join('\n')}
 </ul>`;
 const drawn = (id: string, dark: boolean) => readFileSync(new URL(`../public/img/word-${id}${dark ? '-bone' : ''}.svg`, import.meta.url), 'utf8').replace('<svg ', `<svg class="value-img value-img-${id}" role="img" aria-label="${id[0].toUpperCase() + id.slice(1)}" `);
+const STAR = '<svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg>';
+const strip = JSON.parse(readFileSync(new URL('../src/values-strip.json', import.meta.url), 'utf8'));
+const sewnWord = (id: string, word: string) => { const o = strip[id], d = [...readFileSync(new URL(`../public/img/word-${id}.svg`, import.meta.url), 'utf8').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]); return `<svg class="vals-word vals-${id}" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${word}" data-pull="word"><g fill="currentColor" fill-rule="evenodd" transform="translate(${o.dx} ${o.dy}) scale(${o.k})">${d.map(x => `<path d="${x}"/>`).join('')}</g><g class="vals-gold" fill="none" stroke="#C9A74C" stroke-width="7" stroke-linejoin="round"><path pathLength="1" d="${o.t}"/><path pathLength="1" d="${o.b}"/></g></svg>`; };
 const header = (cur: string) => `<div class="strip"><span>Stay True.</span><svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg><span>Stay Righteous.</span></div>
 <header class="head" data-head>
   <a class="skip" href="#main">Skip to content</a>
@@ -156,14 +159,16 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
   ${ph('worn-b', 'back', 'Respect, worn from behind', 'Shoulders up, portrait')}
   ${ph('worn-c', 'detail', 'Cool Calm Collected, print close-up', 'Fabric and ink texture')}
 </section>
-<section class="vals" data-stone>
+<section class="vals" data-thread>
   <h2 class="sr">Our values</h2>
-  <ul class="vals-list">
-${values.map(v => `    <li class="vals-row">
+  <ul class="vals-list" role="list">
+${values.map((v, i) => `    <li class="vals-item" style="--l:${strip[v.id].l};--r:${strip[v.id].r}">
+${i ? `      <span class="vals-star" data-pull="star">${STAR}</span>\n` : ''}      <span class="vals-tie" data-pull="tie"></span>
       <a class="vals-link" href="values.html#${v.id}">
-        <img class="vals-word vals-img-${v.id}" src="img/word-${v.id}-bone.svg" width="1000" height="${({ respect: 352, loyalty: 388, integrity: 347 } as Record<string, number>)[v.id]}" alt="${v.word}" data-carve="carve-${v.id}.webp">
-        <span class="vals-line">${v.line.replace('. ', '.<br>')}</span>
+        ${sewnWord(v.id, v.word)}
+        <span class="vals-text">${v.line.includes('. ') ? v.line.replace('. ', '.<br>') : v.line.replace(' carry', '<br>carry')}</span>
       </a>
+      <span class="vals-tie vals-tie-out" data-pull="tie"></span>
     </li>`).join('\n')}
   </ul>
 </section>

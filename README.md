@@ -29,5 +29,5 @@ Connect this repository to a static host (Cloudflare Pages, Netlify or Vercel), 
 
 ## The two big scenes
 - `src/paint.ts` is the spray can on the About page. It follows the centre line of each letter (`src/strokes.ts`), rolls over old names, and sprays the supplied logo through a stencil.
-- `src/stone.ts` is the values section on the home page. The carving comes from Wayne's own lettering (`public/img/carve-*.webp`), lit by one moving light.
-Both versions of the site use the same two files. With reduced motion on, they show the finished logo and plain lettering.
+- `src/thread.ts` is the values strip on the home page. One gold thread goes round Wayne's three words, the same ivory and gold as the emblem. Its path is in `src/values-strip.json`.
+Both versions of the site use the same two files. With reduced motion on, they show the finished logo and the finished strip.
