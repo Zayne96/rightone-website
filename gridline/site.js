@@ -219,6 +219,17 @@ void main(){
     }
   }
   {
+    const o = $("[data-orn]");
+    if (o && !still) {
+      o.style.clipPath = "inset(-10% 50%)";
+      tween(1100, 3e3, (v) => {
+        o.style.clipPath = `inset(-10% ${50 - v * 50}%)`;
+      }, () => {
+        o.style.clipPath = "";
+      });
+    }
+  }
+  {
     const sec = $("[data-sew]"), im = sec?.querySelector("img"), txt = $(".sewn-text") ?? sec?.querySelector("div > div");
     if (sec && im && !still) {
       const pin = im.parentElement;
@@ -398,21 +409,12 @@ void main(){
   if (!still) $$("[data-word]").forEach((h) => {
     const id = h.dataset.word;
     if (id === "loyalty") return;
-    const word = h.textContent.trim();
-    h.setAttribute("aria-label", word);
-    h.innerHTML = "";
-    const L = [...word].map((c) => {
-      const s = document.createElement("span");
-      s.className = "js-letter";
-      s.setAttribute("aria-hidden", "true");
-      s.textContent = c;
-      h.append(s);
-      return s;
-    });
+    const L = $$("path", h);
+    L.forEach((s) => s.classList.add("js-letter"));
     if (id === "respect") {
       const lift = (hot) => L.forEach((s, i) => {
         const r = Math.max(0, 1 - Math.abs(i - hot) * 0.38);
-        s.style.transform = r ? `translateY(${-0.09 * r}em)` : "";
+        s.style.transform = r ? `translateY(${-44 * r}px)` : "";
       });
       L.forEach((s, i) => s.addEventListener("pointerenter", () => lift(i)));
       h.addEventListener("pointerleave", () => lift(-9));
@@ -425,7 +427,7 @@ void main(){
         const o = clamp((h.getBoundingClientRect().top - innerHeight * 0.3) / (innerHeight * 0.6));
         L.forEach((s, i) => {
           const d = o * k[i % 9];
-          s.style.transform = d ? `translateY(${d * 0.16}em) rotate(${d * 7}deg)` : "";
+          s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : "";
         });
       });
     }

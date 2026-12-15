@@ -26,13 +26,15 @@ const todo = (t: string, cls = '') => `<div class="${cls ? cls + ' ' : ''}todo">
 const social = (cls = '') => `<ul class="${cls ? cls + ' ' : ''}socials">
 ${socials.map(([n, u]) => `  <li><a class="social" href="${u}" target="_blank" rel="noreferrer" aria-label="RightOne on ${n}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${icon[n].path}" fill="currentColor"/></svg></a></li>`).join('\n')}
 </ul>`;
-const header = (cur: string) => `<header class="head" data-head>
+const drawn = (id: string, dark: boolean) => readFileSync(new URL(`../public/img/word-${id}${dark ? '-bone' : ''}.svg`, import.meta.url), 'utf8').replace('<svg ', `<svg class="value-img value-img-${id}" role="img" aria-label="${id[0].toUpperCase() + id.slice(1)}" `);
+const header = (cur: string) => `<div class="strip"><span>Stay True.</span><svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg><span>Stay Righteous.</span></div>
+<header class="head" data-head>
   <a class="skip" href="#main">Skip to content</a>
   <button class="menu-btn plain" type="button" data-menu>Menu</button>
   <nav class="head-nav" aria-label="Main">
 ${nav.map(([n, to]) => `    <a class="head-link st" href="${file[to]}"${to === cur ? ' aria-current="page"' : ''}>${n}</a>`).join('\n')}
   </nav>
-  <a class="head-logo" href="index.html" aria-label="RightOne, home">${svg('wordmark')}</a>
+  <a class="head-logo" href="index.html" aria-label="RightOne, home">${svg('wordmark-gold')}</a>
   <div class="head-right">
     ${social('head-socials')}
     <button class="cart-btn plain" type="button" data-cart><span>Cart</span><span class="cart-count" data-count>0</span></button>
@@ -98,7 +100,8 @@ const home = page('RightOne | Premium streetwear from Cape Town', '/', `<section
     <img class="spray-script" src="img/script.webp" width="1267" height="168" alt="" data-script>
   </div>
   <div class="hero-cta">
-    <p class="hero-text">Premium streetwear from Cape Town.</p>
+    <img class="hero-orn" src="img/ornament.svg" width="266" height="42" alt="" data-orn>
+    <p class="hero-text">Premium streetwear<br>for a higher standard.</p>
     <a class="hero-btn btn" href="shop.html">Shop the Collection</a>
   </div>
 </section>
@@ -111,7 +114,7 @@ ${couplet}
     <div class="sewn-text">
       <h2 class="sewn-title bl">More Than Streetwear.</h2>
       <p class="sewn-line sc">A Standard for Life.</p>
-      <a class="sewn-link st st-on" href="about.html">Read our story</a>
+      <a class="sewn-link btn btn-line" href="about.html">Our story</a>
     </div>
   </div>
 </section>
@@ -147,8 +150,8 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
   <ul class="vals-list">
 ${values.map((v, i) => `    <li class="vals-${['one', 'two', 'three'][i]}">
       <a class="vals-link" href="values.html#${v.id}">
-        <span class="vals-word bl">${v.word}</span>
-        <span class="vals-line">${v.line}</span>
+        <img class="vals-word vals-img-${v.id}" src="img/word-${v.id}-bone.svg" width="1000" height="${({ respect: 352, loyalty: 388, integrity: 347 } as Record<string, number>)[v.id]}" alt="${v.word}">
+        <span class="vals-line sc">${v.line}</span>
       </a>
     </li>`).join('\n')}
   </ul>
@@ -331,7 +334,7 @@ const valuesPage = page('Our Values | RightOne', '/values', `<header class="valu
   <p class="story-sub sc">A standard for life.</p>
 </header>
 ${values.map((v, i) => { const d = i === 1; return `<section class="value${d ? ' value-dark' : ''}" id="${v.id}"${d ? ' data-threads="0.5"' : ''}>
-  <h2 class="value-word bl" data-word="${v.id}">${v.word}</h2>
+  <h2 class="value-word" data-word="${v.id}">${drawn(v.id, d)}</h2>
   <p class="value-line${d ? '-left' : ''} sc">${v.line}</p>
   <div class="value-prose${d ? '-left' : ''} prose">
 ${v.body.map(b => `    <p>${b}</p>`).join('\n')}
