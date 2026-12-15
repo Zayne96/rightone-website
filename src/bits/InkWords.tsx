@@ -3,12 +3,15 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap'; import { ScrollTrigger } from 'gsap/ScrollTrigger'; import { calm } from '../reveal';
 gsap.registerPlugin(ScrollTrigger);
-export default function InkWords({ children, className = '' }: { children: string; className?: string }) {
+/** Each part has its own lettering. Screen readers hear one plain sentence. */
+export default function InkWords({ parts, className = '' }: { parts: [cls: string, text: string][]; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (calm()) return; const w = ref.current!.querySelectorAll('[data-w]');
-    const t = gsap.fromTo(w, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { trigger: ref.current, start: 'top 82%', end: 'bottom 48%', scrub: .4 } });
+    const t = gsap.fromTo(w, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .5, scrollTrigger: { trigger: ref.current, start: 'top 82%', end: 'bottom 72%', scrub: .4 } });
     return () => { t.scrollTrigger?.kill(); t.kill(); };
   }, []);
-  return <p ref={ref} className={className}><span className="sr">{children}</span><span aria-hidden="true">{children.split(' ').map((x, i) => <span key={i}><span data-w style={{ display: 'inline-block' }}>{x}</span>{' '}</span>)}</span></p>;
+  return <p ref={ref} className={className}><span className="sr">{parts.map(x => x[1]).join(' ')}</span>{parts.map(([c, text]) => <span key={text} className={c} aria-hidden="true">{text.split(' ').map((x, i) => <span key={i}><span data-w style={{ display: 'inline-block' }}>{x}</span>{' '}</span>)}</span>)}</p>;
 }
+/** Thread speaks in script, spray speaks in blackletter: the same pairing as the supplied lettering. */
+export const OriginLine = () => <InkWords className="origin" parts={[['sc', 'Before RightOne was stitched into fabric,'], ['bl', 'it was sprayed onto concrete.']]} />;
