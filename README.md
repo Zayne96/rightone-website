@@ -19,3 +19,6 @@ See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
 - It is built from `gridline-src/` with `node gridline-src/build.mjs`. Running that again overwrites edits made in Gridline, so treat `gridline/` as the master once you start editing there.
 - Once this repository is public with GitHub Pages on (main branch, root folder), import `https://zayne96.github.io/rightone-website/gridline/`. All pages then appear in Gridline's page menu and Publish saves back here.
 - Changes in `gridline/` do not reach the React version in `src/`, or the other way round.
+
+### Temporary preview link
+Connect this repository to a static host (Cloudflare Pages, Netlify or Vercel), branch `main`, no build command, and serve the `gridline` folder. `_headers` (Cloudflare, Netlify) and `vercel.json` (Vercel) let Gridline import the link and ask search engines not to list it. Remove the `X-Robots-Tag` line in `gridline-src/host/` and `gridline/` when the real site launches.

@@ -1,7 +1,7 @@
 // Builds ../gridline (a normal static site) and, with --single, self-contained pages in ../gridline-single.
 import { build } from 'esbuild'; import { cpSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'; import { pages } from './pages.ts';
 const root = new URL('../', import.meta.url).pathname, out = root + 'gridline/'; mkdirSync(out, { recursive: true });
-cpSync(root + 'public', out, { recursive: true, filter: s => !s.endsWith('ornament.webp') }); cpSync(root + 'gridline-src/style.css', out + 'style.css');
+cpSync(root + 'public', out, { recursive: true, filter: s => !s.endsWith('ornament.webp') }); cpSync(root + 'gridline-src/style.css', out + 'style.css'); cpSync(root + 'gridline-src/host', out, { recursive: true });
 await build({ entryPoints: [root + 'gridline-src/site.ts'], bundle: true, minify: false, format: 'iife', target: 'es2021', outfile: out + 'site.js', charset: 'utf8' });
 for (const [n, h] of Object.entries(pages)) writeFileSync(out + n, h);
 if (process.argv.includes('--single')) {
