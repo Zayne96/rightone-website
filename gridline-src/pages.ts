@@ -80,6 +80,7 @@ const page = (title: string, cur: string, main: string, desc = 'RightOne is prem
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 ${header(cur)}
@@ -97,7 +98,8 @@ const couplet = `<div class="said-lines" data-write>
 </div>`;
 const storyLine = '<p class="story-line bl">Before RightOne was stitched into fabric, it was sprayed onto concrete.</p>';
 const wayne = 'Wayne, founder of RightOne, in a black tee with a silver cross, in front of stone arches';
-const home = page('RightOne | Premium streetwear from Cape Town', '/', `<section class="hero">
+const home = page('RightOne | Premium streetwear from Cape Town', '/', `<div class="opening">
+<section class="hero">
   <img class="hero-img" src="img/hero-wide.webp" width="1916" height="821" alt="Three men in RightOne tees, Right is Right in black, Respect in white and Cool Calm Collected in taupe, standing on stone steps in low sun">
   <img class="hero-img-tall" src="img/hero-tall.webp" width="941" height="1672" loading="lazy" alt="Three men in RightOne tees standing on stone steps in low sun">
   <div class="hero-wall">
@@ -116,6 +118,7 @@ const home = page('RightOne | Premium streetwear from Cape Town', '/', `<section
 <section class="said">
 ${couplet}
 </section>
+</div>
 <section class="sewn" data-sew>
   <div class="sewn-pin">
     <img class="sewn-img" src="img/emblem-sewn.webp" width="1672" height="941" alt="The RightOne emblem, embroidered in ivory and gold on black cloth">
@@ -126,7 +129,8 @@ ${couplet}
     </div>
   </div>
 </section>
-<section class="drop">
+<section class="drop" data-walk>
+  <div class="drop-pin">
   <div class="drop-head">
     <h2 class="drop-title bl">The collection</h2>
     <p class="drop-text">Four tees. Quiet in front, with the statement on the back.</p>
@@ -135,7 +139,7 @@ ${couplet}
   <ul class="rail">
 ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i % 2 ? ' rail-low' : ''}">
       <a class="rail-link" href="${t.slug}.html">
-        <img class="rail-img" src="img/${t.slug}-back.webp" width="1100" height="1100" alt="${t.name} tee, back. ${t.back}">
+        <img class="rail-img" style="view-transition-name:tee-${t.slug}" src="img/${t.slug}-back.webp" width="1100" height="1100" alt="${t.name} tee, back. ${t.back}">
         <div class="rail-text">
           <p class="rail-name">${t.name}</p>
           ${price('rail-price')}
@@ -143,6 +147,7 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
       </a>
     </li>`).join('\n')}
   </ul>
+  </div>
 </section>
 <section class="worn">
   <div class="worn-text">
@@ -212,7 +217,7 @@ const shop = page('Shop | RightOne', '/shop', `<section class="shop">
   <ul class="items" data-items>
 ${tees.map((t, i) => `    <li class="item-${['one', 'two', 'three', 'four'][i]}" data-words="${`${t.name} ${t.colour} ${t.back} ${t.front}`.toLowerCase()}">
       <a class="item-pic" href="${t.slug}.html" aria-label="${t.name}, ${t.colour}">
-        <img class="item-back" src="img/${t.slug}-back.webp" width="1100" height="1100" alt="">
+        <img class="item-back" style="view-transition-name:tee-${t.slug}" src="img/${t.slug}-back.webp" width="1100" height="1100" alt="">
         <img class="item-front" src="img/${t.slug}-front.webp" width="1100" height="1100" alt="">
       </a>
       <div class="item-text">
@@ -229,8 +234,8 @@ ${tees.map((t, i) => `    <li class="item-${['one', 'two', 'three', 'four'][i]}"
   </div>
 </section>`);
 const product = (t: Tee) => { const next = tees[(tees.indexOf(t) + 1) % tees.length]; return page(`${t.name} tee | RightOne`, '/shop', `<section class="prod-top" data-product="${t.slug}" data-title="${t.name}" data-colour="${t.colour}">
-  <div class="stage">
-    <div class="turn" data-turn>
+  <div class="stage stage-${t.slug}">
+    <div class="turn" style="view-transition-name:tee-${t.slug}" data-turn>
       <div class="turn-in">
         <div class="turn-back" data-print="${t.slug}"><img class="turn-img" src="img/${t.slug}-back.webp" width="1100" height="1100" alt="${t.name} tee in ${t.colour.toLowerCase()}, back. ${t.back}"></div>
         <div class="turn-front"><img class="turn-img" src="img/${t.slug}-front.webp" width="1100" height="1100" alt="${t.name} tee, front. ${t.front}"></div>
@@ -291,6 +296,7 @@ const about = page('Our Story | RightOne', '/about', `<section class="shift" dat
   <div class="shift-pin">
     <h1 class="sr">Our Story. A name worth living up to.</h1>
     <p class="shift-name bl">RightOne</p>
+    <img class="shift-logo" src="img/rightone-ink.webp" width="1400" height="455" alt="">
     <p class="shift-caption">The name since 2023</p>
   </div>
 </section>

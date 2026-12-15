@@ -381,20 +381,40 @@ void main(){
   {
     const sec = $("[data-shift]");
     if (sec && !still) {
-      const p = $("p.bl", sec), cap = p.nextElementSibling, caps = (sec.dataset.captions || "").split("|");
+      const p = $("p.bl", sec), logo = $(".shift-logo", sec), cap = $(".shift-caption", sec), caps = (sec.dataset.captions || "").split("|");
       const parts = [["R", [1, 1, 1]], ["y", [1, 0, 0]], ["igh", [0, 1, 1]], ["t", [1, 1, 1]], ["eous ", [0, 1, 0]], ["One", [1, 1, 1]]];
       p.setAttribute("aria-hidden", "true");
       p.style.display = "flex";
       p.innerHTML = "";
-      const el = parts.map(([c]) => {
+      const el = parts.map(([c, on], i) => {
         const o = document.createElement("span");
         o.className = "js-part";
-        const i = document.createElement("span");
-        i.textContent = c;
-        o.append(i);
+        const n = document.createElement("span");
+        n.textContent = c;
+        o.append(n);
+        if (on[0]) {
+          o.classList.add("js-tag");
+          o.style.animationDelay = `${0.25 + i * 0.16}s`;
+        }
         p.append(o);
         return o;
       });
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "js-defs");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = '<filter id="js-spray" x="-12%" y="-25%" width="124%" height="160%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="9" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="1.1" result="core"/><feGaussianBlur in="SourceAlpha" stdDeviation="15" result="fog"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.03 0 0 0 0 0.03 0 0 0 0 0.03 0 0 0 11 -5.6" result="dots"/><feComposite in="dots" in2="fog" operator="arithmetic" k1="1.5" k2="0" k3="0" k4="0" result="mist"/><feMerge><feMergeNode in="mist"/><feMergeNode in="core"/></feMerge></filter>';
+      sec.append(svg);
+      {
+        const k = clamp(parseFloat(getComputedStyle(p).fontSize) / 230, 0.3, 1.1), q = (t, at, v) => svg.querySelector(t)?.setAttribute(at, v.toFixed(2));
+        q("feDisplacementMap", "scale", 5 * k + 1);
+        q("feGaussianBlur[result=core]", "stdDeviation", 1.1 * k);
+        q("feGaussianBlur[result=fog]", "stdDeviation", 15 * k);
+      }
+      const drips = document.createElement("i");
+      drips.className = "js-drips";
+      drips.innerHTML = [[7.5, 11, 1], [27, 16, 1.5], [43.5, 8, 0.9], [60, 19, 1.7], [88, 13, 1.1]].map(([x, h, w], i) => `<b style="left:${x}%;--h:${h}cqw;width:${w * 0.55}cqw;transition-delay:${i * 0.12}s"></b>`).join("");
+      p.append(drips);
       sec.classList.add("js-live");
       let s = -1;
       onScroll(() => {
@@ -402,7 +422,103 @@ void main(){
         if (n === s) return;
         s = n;
         el.forEach((o, i) => o.classList.toggle("is-on", !!parts[i][1][n]));
+        sec.dataset.step = String(n);
         if (cap) cap.textContent = caps[n] || "";
+      });
+      void logo;
+    }
+  }
+  {
+    const sec = $("[data-walk]"), pin = sec?.firstElementChild;
+    if (sec && pin && !still && matchMedia("(min-width: 992px) and (min-height: 600px)").matches) {
+      const items = $$(".rail-item", sec), ims = items.map((i) => i.querySelector("img")), tx = items.map((i) => i.querySelector(".rail-text"));
+      sec.classList.add("js-walk");
+      const big = ims.map((im) => {
+        const c = im.cloneNode();
+        c.className = "js-walker";
+        c.alt = "";
+        c.style.cssText = "";
+        c.setAttribute("aria-hidden", "true");
+        pin.append(c);
+        return c;
+      });
+      let W = 0, slot = [], pw = 0, ph = 0, cur = -1, raf = 0, skip = false;
+      const size = () => {
+        const b = pin.getBoundingClientRect();
+        pw = b.width;
+        ph = b.height;
+        W = Math.min(ph * 1.5, pw * 0.95);
+        items.forEach((i) => {
+          i.style.transition = "none";
+          i.style.transform = i.classList.contains("rail-low") ? "" : "none";
+        });
+        slot = ims.map((im) => {
+          const r = im.getBoundingClientRect();
+          return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, s: r.width / W };
+        });
+        items.forEach((i) => {
+          i.style.transition = "";
+          i.style.transform = "";
+        });
+        big.forEach((c) => {
+          c.style.width = `${W}px`;
+        });
+        cur = -1;
+      };
+      const io = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = (t) => 1 - Math.pow(1 - t, 3);
+      const N = items.length, gap = 0.22, len = 0.33;
+      const goal = () => {
+        const b = sec.getBoundingClientRect();
+        return skip ? 1 : clamp(-b.top / Math.max(1, b.height - ph));
+      };
+      const put = (q) => {
+        big.forEach((c, i) => {
+          let t = clamp((q - i * gap) / len);
+          if (i === 0) t = 0.48 + t * 0.52;
+          const a = out(clamp(t / 0.42)), r = io(clamp((t - 0.5) / 0.5));
+          const x = pw * 1.75 + (pw / 2 - pw * 1.75) * a, y = ph * 0.66;
+          const X = x + (slot[i].x - x) * r, Y = y + (slot[i].y - y) * r, S = 1 + (slot[i].s - 1) * r;
+          const home = r > 0.998;
+          c.style.transform = `translate(${X}px,${Y}px) translate(-50%,-50%) scale(${S}) rotate(${(1 - a) * 5 - Math.sin(r * Math.PI) * 2.2}deg)`;
+          c.style.visibility = home || t <= 0 ? "hidden" : "visible";
+          ims[i].style.opacity = home ? "1" : "0";
+          tx[i].style.opacity = String(clamp((r - 0.85) / 0.15));
+          items[i].classList.toggle("is-home", home);
+        });
+      };
+      const tick = () => {
+        const g = goal();
+        if (cur < 0) cur = g;
+        cur += (g - cur) * 0.17;
+        if (Math.abs(g - cur) < 5e-4) cur = g;
+        put(cur);
+        raf = cur === g ? 0 : requestAnimationFrame(tick);
+      };
+      const kick = () => {
+        const b = sec.getBoundingClientRect();
+        if (!raf && b.top < innerHeight && (b.bottom > 0 || cur < 1)) raf = requestAnimationFrame(tick);
+      };
+      const start = () => {
+        size();
+        put(goal());
+        cur = goal();
+        onScroll(kick);
+      };
+      Promise.all(ims.map((i) => i.decode().catch(() => 0))).then(start);
+      addEventListener("resize", () => {
+        if (slot.length) {
+          size();
+          put(goal());
+          cur = goal();
+        }
+      });
+      sec.addEventListener("focusin", () => {
+        skip = true;
+        kick();
+      });
+      sec.addEventListener("focusout", () => {
+        skip = false;
+        kick();
       });
     }
   }
@@ -437,15 +553,27 @@ void main(){
     if (host && im && !still) {
       const c = canvasIn(host), s = host.dataset.print;
       createReveal(c, { kind: "print", before: A(`${s}-blank.webp`), after: A(`${s}-back.webp`), map: A(`${s}-map.png`) }).then((r) => {
-        if (!r) return c.remove();
+        if (!r) {
+          host.classList.add("is-inked");
+          return c.remove();
+        }
         im.style.opacity = "0";
-        tween(1900, 250, (v) => r.set(v), () => {
+        host.classList.add("is-inked");
+        r.set(0);
+        tween(1900, 650, (v) => r.set(v), () => {
           im.style.opacity = "";
           c.remove();
           r.destroy();
         });
-      }).catch(() => c.remove());
-    }
+      }).catch(() => {
+        c.remove();
+        host.classList.add("is-inked");
+      });
+      setTimeout(() => host.classList.add("is-inked"), 2500);
+    } else host?.classList.add("is-inked");
+    $$(".rail-link, .item-pic, .next").forEach((a) => a.addEventListener("pointerenter", () => {
+      new Image().src = A(a.getAttribute("href").replace(".html", "-blank.webp"));
+    }, { once: true }));
     const turn = $("[data-turn]"), inn = turn?.firstElementChild;
     if (turn && inn) {
       let a = 0, v = 0, to = 0, raf = 0, last = 0, g = null;
