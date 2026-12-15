@@ -22,7 +22,7 @@ export function BagDrawer() {
   useEffect(() => { const d = ref.current!; if (bag.open && !d.open) d.showModal(); if (!bag.open && d.open) d.close(); }, [bag.open]);
   useEffect(() => bag.setOpen(false), [path]);
   return <dialog ref={ref} className="bag" aria-label="Your cart" onClose={() => bag.setOpen(false)} onClick={e => e.target === ref.current && bag.setOpen(false)}><div className="bag-in">
-    <div className="bag-top"><h2>Your cart</h2><button className="plain" onClick={() => bag.setOpen(false)}>Close</button></div>
+    <div className="bag-top"><h2 className="bl">Your cart</h2><button className="plain" onClick={() => bag.setOpen(false)}>Close</button></div>
     {!bag.lines.length ? <div className="bag-empty"><p>Nothing in here yet.</p><Link to="/shop" className="btn" onClick={() => bag.setOpen(false)}>Shop the Collection</Link></div> : <>
       <ul className="bag-lines">{bag.lines.map(l => { const t = tees.find(x => x.slug === l.slug); if (!t) return null; return <li key={l.slug + l.size}>
         <img src={img(`${t.slug}-back.webp`)} alt="" width={96} height={96} /><div><Link to={`/shop/${t.slug}`} className="st" onClick={() => bag.setOpen(false)}>{t.name}</Link><p>{t.colour}, size {l.size}</p>

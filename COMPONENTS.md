@@ -9,3 +9,9 @@
 | Staggered Menu | `ThreadMenu` | Phone menu | Coloured layers, numbers and spinning icon removed. Page names rise beside a stitched gold line |
 
 Built from scratch: `reveal.ts`, which runs the spray, the stitching and the shirt prints.
+
+## Type rules
+
+- **Inter:** navigation, paragraphs, captions, product details, prices, buttons and forms, as the brief asks. Never as a large headline.
+- **Blackletter:** headings and product names. Never all capitals.
+- **Script:** one short line beside a blackletter heading. Dark gold on light surfaces, brand gold on black.
