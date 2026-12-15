@@ -129,8 +129,7 @@ ${couplet}
     </div>
   </div>
 </section>
-<section class="drop" data-walk>
-  <div class="drop-pin">
+<section class="drop">
   <div class="drop-head">
     <h2 class="drop-title bl">The collection</h2>
     <p class="drop-text">Four tees. Quiet in front, with the statement on the back.</p>
@@ -147,7 +146,6 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
       </a>
     </li>`).join('\n')}
   </ul>
-  </div>
 </section>
 <section class="worn">
   <div class="worn-text">
@@ -158,13 +156,13 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
   ${ph('worn-b', 'back', 'Respect, worn from behind', 'Shoulders up, portrait')}
   ${ph('worn-c', 'detail', 'Cool Calm Collected, print close-up', 'Fabric and ink texture')}
 </section>
-<section class="vals" data-threads="0.34">
+<section class="vals" data-stone>
   <h2 class="sr">Our values</h2>
   <ul class="vals-list">
-${values.map((v, i) => `    <li class="vals-${['one', 'two', 'three'][i]}">
+${values.map(v => `    <li class="vals-row">
       <a class="vals-link" href="values.html#${v.id}">
-        <img class="vals-word vals-img-${v.id}" src="img/word-${v.id}-bone.svg" width="1000" height="${({ respect: 352, loyalty: 388, integrity: 347 } as Record<string, number>)[v.id]}" alt="${v.word}">
-        <span class="vals-line sc">${v.line}</span>
+        <img class="vals-word vals-img-${v.id}" src="img/word-${v.id}-bone.svg" width="1000" height="${({ respect: 352, loyalty: 388, integrity: 347 } as Record<string, number>)[v.id]}" alt="${v.word}" data-carve="carve-${v.id}.webp">
+        <span class="vals-line">${v.line.replace('. ', '.<br>')}</span>
       </a>
     </li>`).join('\n')}
   </ul>
@@ -292,11 +290,12 @@ ${sizes.map(s => `        <label class="size-opt"><input class="size-radio" type
   <span class="next-name bl">${next.name}</span>
   <img class="next-img" src="img/${next.slug}-back.webp" width="1100" height="1100" loading="lazy" alt="">
 </a>`, `${t.name} tee in ${t.colour.toLowerCase()} from RightOne. ${t.back}`); };
-const about = page('Our Story | RightOne', '/about', `<section class="shift" data-shift="RytOne|Righteous One|RightOne" data-captions="The tag on a wall in Durban|The meaning that grew with it|The name since 2023">
+const about = page('Our Story | RightOne', '/about', `<section class="shift" data-captions="The tag on a wall in Durban|The meaning that grew with it|The name since 2023">
   <div class="shift-pin">
     <h1 class="sr">Our Story. A name worth living up to.</h1>
-    <p class="shift-name bl">RightOne</p>
-    <img class="shift-logo" src="img/rightone-ink.webp" width="1400" height="455" alt="">
+    <div class="tag-stage" data-tag>
+      <img class="shift-logo" src="img/rightone-ink.webp" width="1400" height="455" alt="">
+    </div>
     <p class="shift-caption">The name since 2023</p>
   </div>
 </section>

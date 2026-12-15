@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'; import { Link } from '../router'; import { img, values } from '../data'; import { calm } from '../reveal'; import Drawn from '../components/Drawn'; import Placeholder from '../components/Placeholder'; import GoldThreads from '../bits/GoldThreads';
-/* RytOne becomes Righteous One becomes RightOne. The shared letters never leave; the others open and close between them. */
-const parts: [string, number[]][] = [['R', [1, 1, 1]], ['y', [1, 0, 0]], ['igh', [0, 1, 1]], ['t', [1, 1, 1]], ['eous ', [0, 1, 0]], ['One', [1, 1, 1]]]; const names = ['RytOne', 'Righteous One', 'RightOne'];
+import { useEffect, useRef, useState, type CSSProperties } from 'react'; import { Link } from '../router'; import { img, values } from '../data'; import { calm } from '../reveal'; import { mountTag } from '../paint'; import Drawn from '../components/Drawn'; import Placeholder from '../components/Placeholder'; import GoldThreads from '../bits/GoldThreads';
+/* RytOne goes up freehand, is rolled over, becomes Righteous One, and ends as the supplied logo through a stencil. See paint.ts. */
+const captions = ['The tag on a wall in Durban', 'The meaning that grew with it', 'The name since 2023'];
 function NameShift() {
-  const sec = useRef<HTMLElement>(null); const [s, set] = useState(() => calm() ? 2 : 0);
-  useEffect(() => { if (calm()) return; const f = () => { const b = sec.current!.getBoundingClientRect(); const p = -b.top / Math.max(1, b.height - innerHeight); set(p < .3 ? 0 : p < .68 ? 1 : 2); }; f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
-  return <section ref={sec} className="shift"><div className="shift-pin"><h1 className="sr">Our Story. A name worth living up to.</h1><p className="sr">The name changed from {names.join(' to ')}.</p>
-    <p className="bl shift-n" aria-hidden="true">{parts.map(([c, on], i) => <span key={i} className={on[s] ? 'sh on' : 'sh'}><span>{c.replace(' ', ' ')}</span></span>)}</p>
-    <p className="shift-c" aria-hidden="true">{['The tag on a wall in Durban', 'The meaning that grew with it', 'The name since 2023'].map((c, i) => <span key={c} className={i === s ? 'on' : ''}>{c}</span>)}</p></div></section>;
+  const sec = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null); const [s, set] = useState(() => calm() ? 2 : 0); const [live, setLive] = useState(() => !calm());
+  useEffect(() => { if (calm()) return; const h = host.current!; let off: (() => void) | null = null, dead = false; mountTag(sec.current!, h, img('rightone-ink.webp'), set).then(f => { if (dead) return f?.(); if (!f) { h.replaceChildren(); set(2); setLive(false); } off = f; }).catch(() => { h.replaceChildren(); set(2); setLive(false); }); return () => { dead = true; off?.(); h.replaceChildren(); }; }, []);
+  return <section ref={sec} className={`shift ${live ? 'js-live' : ''}`}><div className="shift-pin"><h1 className="sr">Our Story. A name worth living up to.</h1><p className="sr">The name changed from RytOne to Righteous One to RightOne.</p>
+    {live ? <div ref={host} className="tag-stage" aria-hidden="true" /> : <img className="shift-logo" src={img('rightone-ink.webp')} alt="" width={1400} height={455} />}
+    <p className="shift-c" aria-hidden="true">{captions[s]}</p></div></section>;
 }
 export function About() {
   return <><NameShift /><section className="story"><div className="story-h"><h2 className="bl">Our Story</h2><p className="sc">A name worth living up to.</p></div>

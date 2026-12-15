@@ -26,3 +26,8 @@ See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
 
 ### Temporary preview link
 Connect this repository to a static host (Cloudflare Pages, Netlify or Vercel), branch `main`, no build command, and serve the `gridline` folder. `_headers` (Cloudflare, Netlify) and `vercel.json` (Vercel) let Gridline import the link and ask search engines not to list it. Remove the `X-Robots-Tag` line in `gridline-src/host/` and `gridline/` when the real site launches.
+
+## The two big scenes
+- `src/paint.ts` is the spray can on the About page. It follows the centre line of each letter (`src/strokes.ts`), rolls over old names, and sprays the supplied logo through a stencil.
+- `src/stone.ts` is the values section on the home page. The carving comes from Wayne's own lettering (`public/img/carve-*.webp`), lit by one moving light.
+Both versions of the site use the same two files. With reduced motion on, they show the finished logo and plain lettering.
