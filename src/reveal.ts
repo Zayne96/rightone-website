@@ -35,7 +35,7 @@ void main(){
     float t=m.r; gl_FragColor=mix(a,b,t<.004?1.:smoothstep(t,t+.035,P*1.04));
   }
 }`;
-const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); if (/^https?:/.test(new URL(src, document.baseURI).href)) i.crossOrigin = "anonymous"; i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 export interface RevealOpts { kind: Kind; before?: string; after?: string; map: string; focus?: [number, number, number, number] }
 

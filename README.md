@@ -12,3 +12,10 @@ Design preview for RightOne, premium streetwear from Cape Town. Nothing can be b
 - **Search engines:** the preview is hidden from them. Remove the `robots` line in `index.html` at launch.
 
 See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
+
+## Gridline edition
+`gridline/` is the same design as plain HTML, one stylesheet and one script, made to be opened and edited in [Gridline](https://zayne96.github.io/gridline/).
+
+- It is built from `gridline-src/` with `node gridline-src/build.mjs`. Running that again overwrites edits made in Gridline, so treat `gridline/` as the master once you start editing there.
+- Once this repository is public with GitHub Pages on (main branch, root folder), import `https://zayne96.github.io/rightone-website/gridline/`. All pages then appear in Gridline's page menu and Publish saves back here.
+- Changes in `gridline/` do not reach the React version in `src/`, or the other way round.
