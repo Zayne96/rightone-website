@@ -31,5 +31,6 @@ Connect this repository to a static host (Cloudflare Pages, Netlify or Vercel), 
 - `src/paint.ts` is the spray can on the About page. It follows the centre line of each letter (`src/strokes.ts`), rolls over old names, and sprays the supplied logo through a stencil.
 - `src/fx/chain.ts` is the values strip on the home page: Wayne's three words as nameplates on one gold chain (three.js, loaded only when the section is near).
 - `src/fx/sun.ts` is the low sun on the Values page heading. `src/fx/pour.ts` pours Wayne's script in gold. `src/fx/leak.ts` is the light leak behind the Righteous List. `src/fx/wear.ts` changes the tee at the end of Our Story.
+- `src/fx/said.ts` sprays the first line and stitches the second in "Sprayed on concrete. Stitched into fabric." The timing is in `public/img/said-*-map.webp`, made from the lettering itself: changing the words means making new maps.
 - Their HTML is in `src/scenes.ts` and their styles in `src/scenes.css`, shared by both versions. Run `node gridline-src/build.mjs` before `npm run build`.
 Both versions of the site use the same two files. With reduced motion on, they show every section finished and still.

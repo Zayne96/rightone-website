@@ -1,7 +1,7 @@
 // Writes the Gridline edition: one plain HTML file per page. Run: node gridline-src/build.mjs
 import { readFileSync } from 'node:fs';
 import { tees, sizes, chart, nav, socials, values, type Tee } from '../src/data.ts';
-import { strip as valuesStrip, sunHead, pour, wear, pic, type Paths } from '../src/scenes.ts';
+import { said, strip as valuesStrip, sunHead, pour, wear, pic, type Paths } from '../src/scenes.ts';
 import { siFacebook, siInstagram, siTiktok, siYoutube } from 'simple-icons';
 const icon: Record<string, { path: string }> = { Instagram: siInstagram, Facebook: siFacebook, TikTok: siTiktok, YouTube: siYoutube };
 const svg = (n: string) => { const [, w, h] = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(readFileSync(new URL(`../public/img/${n}.svg`, import.meta.url), 'utf8'))!; return `<img class="mark" src="img/${n}.svg" width="${Math.round(+w)}" height="${Math.round(+h)}" alt="">`; };
@@ -102,6 +102,7 @@ const home = page('RightOne | Premium streetwear from Cape Town', '/', `<div cla
     <a class="hero-btn btn" href="shop.html">Shop the Collection</a>
   </div>
 </section>
+${said()}
 </div>
 <section class="sewn" data-sew>
   <div class="sewn-pin">

@@ -10,7 +10,8 @@ void main(){
   vec2 a=vec2(1./asp,1.); vec3 m=texture2D(M,uv).rgb;
   vec2 s=uv*vec2(asp,1.);
   float lit=arch(vec2(s.x*.92-t*.55+s.y*sun.x*.55,(s.y-.30)*1.15+sun.y*.12)); lit=mix(.0,1.,lit);
-  float sh=0.,ss=0.; for(int i=1;i<=44;i++){float k=float(i)/44.; vec3 q=texture2D(M,uv+sun*a*len*k).rgb; float e=mix(q.r,q.b,k*.85); sh=max(sh,e*(1.-.42*k)); if(k<.34)ss=max(ss,q.g*(1.-k*1.4));}
+  float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); /* a little noise between steps, so shadows never show as ripples */
+  float sh=0.,ss=0.; for(int i=0;i<44;i++){float k=(float(i)+j)/44.; vec3 q=texture2D(M,uv+sun*a*len*k).rgb; sh=max(sh,mix(q.r,q.b,k*.85)*(1.-.42*k)); float n=k*.34; ss=max(ss,texture2D(M,uv+sun*a*len*n).g*(1.-n*1.4));}
   float shade=clamp(max(sh,ss*.75),0.,1.);
   vec3 cool=base*vec3(.70,.655,.625), warm=base*vec3(1.09,1.02,.90)+vec3(.02,.012,0.);
   vec3 col=mix(cool,warm,lit*(1.-shade)); col=mix(col,col*vec3(.86,.85,.87),shade*(1.-lit)*.5);

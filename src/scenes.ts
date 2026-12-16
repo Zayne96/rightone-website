@@ -10,6 +10,12 @@ export const pic = (p: Paths, cls: string, file: string, w: number, h: number, a
   <img class="pic-img" src="${p.img(file)}" width="${w}" height="${h}" loading="lazy" alt="${alt}">
   <figcaption class="pic-tag">${tag}</figcaption>
 </figure>`;
+export const said = () => `<section class="said" data-said>
+  <div class="said-lines" data-lines>
+    <p class="said-top bl" data-line="spray">Sprayed on concrete.</p>
+    <p class="said-end bl" data-line="stitch">Stitched into fabric.</p>
+  </div>
+</section>`;
 const STAR = '<svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg>';
 export const strip = (p: Paths, W: ChainWords) => `<section class="vals" data-chain>
   <div class="vals-pin">

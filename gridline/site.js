@@ -3,7 +3,7 @@
   // src/reveal.ts
   var VS = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
   var FS = `precision highp float;varying vec2 v;
-uniform sampler2D A,B,M;uniform float P,K,S,F;uniform vec2 sc,of;
+uniform sampler2D A,B,M;uniform float P,K,S,F;uniform vec2 sc,of,ms;
 void main(){
   vec2 u=vec2(v.x,1.-v.y)*sc+of; vec2 c=clamp(u,0.,1.);
   vec4 m=texture2D(M,c);
@@ -24,6 +24,11 @@ void main(){
     float s=m.b*smoothstep(t-.02,t+.05,q)*(1.-smoothstep(t+.1,t+.55,q*1.25)*.93);
     float al=clamp(l+s*.85*(1.-l),0.,1.); vec3 ink=vec3(.0314);
     gl_FragColor=vec4(ink*al,al);
+  }else if(K>2.5){
+    vec2 q=floor(c*ms)+.5; vec4 k=texture2D(M,q/ms); float t=(k.r*65280.+k.g*255.)/65535.;
+    float on=step(t,P),age=P-t; vec2 e=c*ms; float w=(.2419*e.x+.9703*e.y)/14.; float thread=sqrt(max(0.,1.-pow(2.*fract(w)-1.,2.)));
+    float fresh=1.-smoothstep(.03,.22,age); float al=m.b*on*mix(1.,smoothstep(.12,.62,thread),fresh);
+    vec3 ink=vec3(.0314)+vec3(.40,.36,.29)*pow(thread,4.)*fresh; gl_FragColor=vec4(ink*al,al);
   }else{
     vec4 a=texture2D(A,c),b=texture2D(B,c);
     float t=m.r; gl_FragColor=mix(a,b,t<.004?1.:smoothstep(t,t+.035,P*1.04));
@@ -75,7 +80,8 @@ void main(){
     tex(0, "M", m, o.kind === "sew", false);
     tex(1, "A", a, false, true);
     tex(2, "B", b, false, true);
-    gl.uniform1f(U("K"), o.kind === "sew" ? 0 : o.kind === "spray" ? 1 : 2);
+    gl.uniform1f(U("K"), { sew: 0, spray: 1, print: 2, stitch: 3 }[o.kind]);
+    gl.uniform2f(U("ms"), m.naturalWidth, m.naturalHeight);
     const uP = U("P"), uS = U("S"), uSc = U("sc"), uOf = U("of"), uF = U("F");
     let progress = 0, sheen = -1, dead = false;
     const draw = () => {
@@ -646,6 +652,64 @@ gl_FragColor=vec4(ink*a,a);}`;
     return true;
   };
 
+  // src/fx/said.ts
+  function mountSaid(host, img) {
+    if (still()) return () => {
+    };
+    const lines = [...host.querySelectorAll("[data-line]")];
+    let dead = false, raf = 0;
+    const open = [];
+    host.classList.add("is-waiting");
+    const show = () => host.classList.remove("is-waiting");
+    const safe = setTimeout(show, 6e3);
+    const play = (r, ms) => new Promise((ok) => {
+      const t0 = performance.now();
+      const f = (n) => {
+        if (dead) return;
+        const k = Math.min(1, Math.max(0, (n - t0) / ms));
+        r.set(k);
+        k < 1 ? raf = requestAnimationFrame(f) : ok();
+      };
+      raf = requestAnimationFrame(f);
+    });
+    const ready = Promise.all(lines.map(async (l) => {
+      const kind = l.dataset.line, c = canvas(l, "said-ink", false), r = await createReveal(c, { kind, map: img(`said-${kind}-map.webp`) });
+      if (!r) throw 0;
+      if (dead) r.destroy();
+      else open.push(r);
+      r.set(0);
+      return { l, c, r };
+    }));
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      ready.then(async (all) => {
+        clearTimeout(safe);
+        for (const [i, x] of all.entries()) {
+          await play(x.r, i ? 2600 : 2100);
+          if (dead) return;
+          x.l.classList.add("is-set");
+          x.c.remove();
+          x.r.destroy();
+        }
+        show();
+      }).catch(() => {
+        lines.forEach((l) => l.querySelector("canvas")?.remove());
+        show();
+      });
+    }, { threshold: 0.55 });
+    io.observe(host.querySelector("[data-lines]"));
+    return () => {
+      dead = true;
+      clearTimeout(safe);
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      open.forEach((r) => r.destroy());
+      lines.forEach((l) => l.querySelector("canvas")?.remove());
+      show();
+    };
+  }
+
   // src/fx/sun.ts
   var FS3 = `uniform sampler2D W,M;uniform vec2 res,wr,sun;uniform float len,asp,t,px;
 float arch(vec2 p){p.x=mod(p.x,1.)-.5;float r=.34;float b=smoothstep(r+.035,r-.035,abs(p.x));float top=smoothstep(r+.035,r-.035,length(vec2(p.x,min(p.y,0.))));return p.y>0.?b:top;}
@@ -654,7 +718,8 @@ void main(){
   vec2 a=vec2(1./asp,1.); vec3 m=texture2D(M,uv).rgb;
   vec2 s=uv*vec2(asp,1.);
   float lit=arch(vec2(s.x*.92-t*.55+s.y*sun.x*.55,(s.y-.30)*1.15+sun.y*.12)); lit=mix(.0,1.,lit);
-  float sh=0.,ss=0.; for(int i=1;i<=44;i++){float k=float(i)/44.; vec3 q=texture2D(M,uv+sun*a*len*k).rgb; float e=mix(q.r,q.b,k*.85); sh=max(sh,e*(1.-.42*k)); if(k<.34)ss=max(ss,q.g*(1.-k*1.4));}
+  float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453); /* a little noise between steps, so shadows never show as ripples */
+  float sh=0.,ss=0.; for(int i=0;i<44;i++){float k=(float(i)+j)/44.; vec3 q=texture2D(M,uv+sun*a*len*k).rgb; sh=max(sh,mix(q.r,q.b,k*.85)*(1.-.42*k)); float n=k*.34; ss=max(ss,texture2D(M,uv+sun*a*len*n).g*(1.-n*1.4));}
   float shade=clamp(max(sh,ss*.75),0.,1.);
   vec3 cool=base*vec3(.70,.655,.625), warm=base*vec3(1.09,1.02,.90)+vec3(.02,.012,0.);
   vec3 col=mix(cool,warm,lit*(1.-shade)); col=mix(col,col*vec3(.86,.85,.87),shade*(1.-lit)*.5);
@@ -1298,6 +1363,7 @@ void main(){
         console.warn(a, e);
       }
     });
+    on("said", (h) => mountSaid(h, A));
     on("sun", (h) => mountSun(h, A("plaster.webp")));
     on("pour", (h) => mountPour(h, A));
     on("wear", (h) => mountWear(h));
@@ -1321,30 +1387,15 @@ void main(){
     if (h) leak = mountLeak(h, A("plaster.webp"));
   }
   if (!still2) $$("[data-word]").forEach((h) => {
-    const id = h.dataset.word;
-    if (id === "loyalty") return;
-    const L = $$("path", h);
+    const L = $$("path", h), k = [-0.9, 0.6, -0.4, 1, -0.7, 0.5, -1, 0.8, -0.3];
     L.forEach((s) => s.classList.add("js-letter"));
-    if (id === "respect") {
-      const lift = (hot) => L.forEach((s, i) => {
-        const r = Math.max(0, 1 - Math.abs(i - hot) * 0.38);
-        s.style.transform = r ? `translateY(${-44 * r}px)` : "";
+    onScroll(() => {
+      const o = clamp3((h.getBoundingClientRect().top - innerHeight * 0.3) / (innerHeight * 0.6));
+      L.forEach((s, i) => {
+        const d = o * k[i % 9];
+        s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : "";
       });
-      L.forEach((s, i) => s.addEventListener("pointerenter", () => lift(i)));
-      h.addEventListener("pointerleave", () => lift(-9));
-    } else {
-      const k = [-0.9, 0.6, -0.4, 1, -0.7, 0.5, -1, 0.8, -0.3];
-      L.forEach((s) => {
-        s.style.transitionDuration = ".12s";
-      });
-      onScroll(() => {
-        const o = clamp3((h.getBoundingClientRect().top - innerHeight * 0.3) / (innerHeight * 0.6));
-        L.forEach((s, i) => {
-          const d = o * k[i % 9];
-          s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : "";
-        });
-      });
-    }
+    });
   });
   {
     const host = $("[data-print]"), im = host?.querySelector("img");

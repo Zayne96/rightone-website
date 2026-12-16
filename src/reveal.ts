@@ -3,13 +3,14 @@
  * using a map that stores WHEN each pixel should change.
  *   sew    the supplied embroidery photo, uncovered one stitch at a time
  *   spray  the supplied lettering, built up in soft passes with overspray
+ *   stitch plain lettering, filled in one black thread at a time
  *   print  the supplied back print, laid onto the same shirt without its print
  * At 1 every version shows the client's own artwork, untouched.
  */
-export type Kind = 'sew' | 'spray' | 'print';
+export type Kind = 'sew' | 'spray' | 'print' | 'stitch';
 const VS = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
 const FS = `precision highp float;varying vec2 v;
-uniform sampler2D A,B,M;uniform float P,K,S,F;uniform vec2 sc,of;
+uniform sampler2D A,B,M;uniform float P,K,S,F;uniform vec2 sc,of,ms;
 void main(){
   vec2 u=vec2(v.x,1.-v.y)*sc+of; vec2 c=clamp(u,0.,1.);
   vec4 m=texture2D(M,c);
@@ -30,6 +31,11 @@ void main(){
     float s=m.b*smoothstep(t-.02,t+.05,q)*(1.-smoothstep(t+.1,t+.55,q*1.25)*.93);
     float al=clamp(l+s*.85*(1.-l),0.,1.); vec3 ink=vec3(.0314);
     gl_FragColor=vec4(ink*al,al);
+  }else if(K>2.5){
+    vec2 q=floor(c*ms)+.5; vec4 k=texture2D(M,q/ms); float t=(k.r*65280.+k.g*255.)/65535.;
+    float on=step(t,P),age=P-t; vec2 e=c*ms; float w=(.2419*e.x+.9703*e.y)/14.; float thread=sqrt(max(0.,1.-pow(2.*fract(w)-1.,2.)));
+    float fresh=1.-smoothstep(.03,.22,age); float al=m.b*on*mix(1.,smoothstep(.12,.62,thread),fresh);
+    vec3 ink=vec3(.0314)+vec3(.40,.36,.29)*pow(thread,4.)*fresh; gl_FragColor=vec4(ink*al,al);
   }else{
     vec4 a=texture2D(A,c),b=texture2D(B,c);
     float t=m.r; gl_FragColor=mix(a,b,t<.004?1.:smoothstep(t,t+.035,P*1.04));
@@ -59,7 +65,7 @@ export async function createReveal(canvas: HTMLCanvasElement, o: RevealOpts) {
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, near ? gl.NEAREST : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, near ? gl.NEAREST : gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   };
   tex(0, 'M', m, o.kind === 'sew', false); tex(1, 'A', a, false, true); tex(2, 'B', b, false, true);
-  gl.uniform1f(U('K'), o.kind === 'sew' ? 0 : o.kind === 'spray' ? 1 : 2);
+  gl.uniform1f(U('K'), { sew: 0, spray: 1, print: 2, stitch: 3 }[o.kind]); gl.uniform2f(U('ms'), m.naturalWidth, m.naturalHeight);
   const uP = U('P'), uS = U('S'), uSc = U('sc'), uOf = U('of'), uF = U('F');
   let progress = 0, sheen = -1, dead = false;
   const draw = () => { if (dead) return; gl.uniform1f(uP, progress); gl.uniform1f(uS, sheen); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };

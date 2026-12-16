@@ -3,6 +3,10 @@
 .pic { position: relative; overflow: hidden; background: #d9c8ad; }
 .pic-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .pic-tag { position: absolute; left: 0; bottom: 0; padding: 0.35rem 0.75rem 0.4rem; background: #F3EEE5; color: #080808; font-size: 0.76rem; font-weight: 500; line-height: 1.3; }
+.said { position: relative; z-index: 1; background: #F3EEE5; display: grid; justify-items: center; padding: clamp(4rem, 7vw, 7.5rem) clamp(1.15rem, 4vw, 4rem) clamp(4.5rem, 8vw, 8.5rem); }
+.said-lines { font-size: clamp(4rem, 10vw, 14rem); }
+.said-top { position: relative; width: fit-content; line-height: 0.98; letter-spacing: -0.042em; word-spacing: -0.05em; white-space: nowrap; }
+.said-end { position: relative; width: fit-content; line-height: 0.98; letter-spacing: -0.027em; word-spacing: -0.05em; white-space: nowrap; }
 .vals { background: #080808; color: #F3EEE5; position: relative; }
 .vals-pin { position: relative; padding: clamp(5rem, 11vw, 12rem) 0; overflow: hidden; }
 .vals-list { list-style: none; padding: 0; display: flex; align-items: flex-start; width: 100%; }
@@ -33,6 +37,7 @@
 .wear-name { display: block; padding: 0.55rem 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; text-decoration: none; color: #b5ad9d; border-top: 2px solid #3a3528; transition: color 0.3s, border-color 0.3s; }
 .close-btns { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.8rem; }
 @media (max-width: 767px) {
+.said-lines { font-size: 13.4vw; }
 .close-btns { width: 100%; }
 .close-btn { width: 100%; }
 .vals-list { display: grid; gap: 3.4rem; }
@@ -53,6 +58,8 @@
 .wear-title { font-size: 15.5vw; }
 .wear-figs { position: relative; right: auto; width: 100vw; margin: 0 0 -1.15rem -1.15rem; }
 }
+.said-ink { position: absolute; left: -0.36em; top: -0.36em; width: calc(100% + 0.72em); height: calc(100% + 0.72em); max-width: none; pointer-events: none; }
+.is-waiting [data-line]:not(.is-set) { color: transparent; -webkit-text-stroke-color: transparent; }
 .worn-b .pic-img { object-position: 50% 12%; }
 .worn-a .pic-img { object-position: 50% 20%; }
 .fx-fill { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }

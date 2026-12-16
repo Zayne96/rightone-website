@@ -2,7 +2,7 @@
    Every page works and looks finished without it; this adds the motion, the cart and the forms.
    It finds things by data- attributes, so classes can be renamed freely in Gridline.
    TeeTurn, GoldThreads, ArchBand and the menu are reworked from React Bits (MIT + Commons Clause, David Haz). */
-import { createReveal, calm, type Reveal } from '../src/reveal'; import { mountTag } from '../src/paint'; import { mountSun } from '../src/fx/sun'; import { mountPour } from '../src/fx/pour'; import { mountLeak, signWall, type Leak } from '../src/fx/leak'; import { mountWear, mountPics } from '../src/fx/wear';
+import { createReveal, calm, type Reveal } from '../src/reveal'; import { mountTag } from '../src/paint'; import { mountSaid } from '../src/fx/said'; import { mountSun } from '../src/fx/sun'; import { mountPour } from '../src/fx/pour'; import { mountLeak, signWall, type Leak } from '../src/fx/leak'; import { mountWear, mountPics } from '../src/fx/wear';
 const A = (n: string) => (window as any).RO_ASSETS?.[n] ?? `img/${n}`;
 const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s); const $$ = <T extends HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const still = calm(); const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -49,15 +49,13 @@ $$('[data-threads]').forEach(host => { const c = document.createElement('canvas'
 
 /* the set pieces, see src/fx */
 { const on = (a: string, f: (h: HTMLElement) => void) => $$(`[data-${a}]`).forEach(h => { try { f(h); } catch (e) { console.warn(a, e); } });
-  on('sun', h => mountSun(h, A('plaster.webp'))); on('pour', h => mountPour(h, A)); on('wear', h => mountWear(h)); mountPics(document);
+  on('said', h => mountSaid(h, A)); on('sun', h => mountSun(h, A('plaster.webp'))); on('pour', h => mountPour(h, A)); on('wear', h => mountWear(h)); mountPics(document);
   /* the gold chain is 3D, so its code is only fetched as the section comes near */
   on('chain', h => { if (still) return; const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; io.disconnect(); const s = document.createElement('script'); s.src = 'chain.js'; s.onload = () => (window as any).ROChain?.(h); document.head.append(s); }, { rootMargin: '150% 0px' }); io.observe(h); }); }
 let leak: Leak | null = null; { const h = $('[data-leak]'); if (h) leak = mountLeak(h, A('plaster.webp')); }
 
-/* Respect lifts its neighbours. Integrity falls into line. */
-if (!still) $$('[data-word]').forEach(h => { const id = h.dataset.word; if (id === 'loyalty') return; const L = $$('path', h); L.forEach(s => s.classList.add('js-letter'));
-  if (id === 'respect') { const lift = (hot: number) => L.forEach((s, i) => { const r = Math.max(0, 1 - Math.abs(i - hot) * .38); s.style.transform = r ? `translateY(${-44 * r}px)` : ''; }); L.forEach((s, i) => s.addEventListener('pointerenter', () => lift(i))); h.addEventListener('pointerleave', () => lift(-9)); }
-  else { const k = [-.9, .6, -.4, 1, -.7, .5, -1, .8, -.3]; L.forEach(s => { s.style.transitionDuration = '.12s'; }); onScroll(() => { const o = clamp((h.getBoundingClientRect().top - innerHeight * .3) / (innerHeight * .6)); L.forEach((s, i) => { const d = o * k[i % 9]; s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : ''; }); }); } });
+/* Respect, Loyalty and Integrity fall into line as they come up the page */
+if (!still) $$('[data-word]').forEach(h => { const L = $$('path', h), k = [-.9, .6, -.4, 1, -.7, .5, -1, .8, -.3]; L.forEach(s => s.classList.add('js-letter')); onScroll(() => { const o = clamp((h.getBoundingClientRect().top - innerHeight * .3) / (innerHeight * .6)); L.forEach((s, i) => { const d = o * k[i % 9]; s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : ''; }); }); });
 
 /* the print goes on, then the shirt turns */
 { const host = $('[data-print]'), im = host?.querySelector('img'); if (host && im && !still) { const c = canvasIn(host), s = host.dataset.print!; createReveal(c, { kind: 'print', before: A(`${s}-blank.webp`), after: A(`${s}-back.webp`), map: A(`${s}-map.png`) }).then((r: Reveal | null) => { if (!r) { host.classList.add('is-inked'); return c.remove(); } im.style.opacity = '0'; host.classList.add('is-inked'); r.set(0); tween(1900, 650, v => r.set(v), () => { im.style.opacity = ''; c.remove(); r.destroy(); }); }).catch(() => { c.remove(); host.classList.add('is-inked'); }); setTimeout(() => host.classList.add('is-inked'), 2500); } else host?.classList.add('is-inked');
