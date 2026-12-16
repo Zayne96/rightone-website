@@ -37,8 +37,8 @@ void main(){
     i.onerror = no;
     i.src = src;
   });
-  async function createReveal(canvas, o) {
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+  async function createReveal(canvas2, o) {
+    const gl = canvas2.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) return null;
     const [m, a, b] = await Promise.all([load(o.map), o.before ? load(o.before) : null, o.after ? load(o.after) : null]);
     if (gl.isContextLost()) return null;
@@ -87,11 +87,11 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const size = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
+      const w = canvas2.clientWidth, h = canvas2.clientHeight, d = Math.min(devicePixelRatio || 1, 2);
       if (!w || !h) return;
-      canvas.width = Math.round(w * d);
-      canvas.height = Math.round(h * d);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      canvas2.width = Math.round(w * d);
+      canvas2.height = Math.round(h * d);
+      gl.viewport(0, 0, canvas2.width, canvas2.height);
       if (o.kind === "sew") {
         const [fx0, fy0, fx1, fy1] = o.focus ?? [0, 0, 1, 1];
         const iw = m.width, ih = m.height;
@@ -114,7 +114,7 @@ void main(){
       draw();
     };
     const ro = new ResizeObserver(size);
-    ro.observe(canvas);
+    ro.observe(canvas2);
     size();
     return {
       set(p) {
@@ -524,53 +524,518 @@ gl_FragColor=vec4(ink*a,a);}`;
     };
   }
 
-  // src/thread.ts
-  function mountThread(host) {
-    const parts = [...host.querySelectorAll("[data-pull]")];
-    let spans = [], cur = 0, raf = 0, dead = false;
-    const clamp3 = (v) => Math.min(1, Math.max(0, v));
-    const size = () => {
-      const w = parts.map((e) => Math.max(1, e.getBoundingClientRect().width) * (e.dataset.pull === "word" ? 1.25 : 1)), all = w.reduce((a, b) => a + b, 0);
-      let at = 0;
-      spans = w.map((v) => {
-        const a = at / all;
-        at += v;
-        return [a, at / all];
-      });
+  // src/fx/quad.ts
+  var still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clamp2 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  var load2 = (src) => new Promise((ok, no) => {
+    const i = new Image();
+    if (/^https?:/.test(new URL(src, document.baseURI).href)) i.crossOrigin = "anonymous";
+    i.decoding = "async";
+    i.onload = () => ok(i);
+    i.onerror = no;
+    i.src = src;
+  });
+  function quad(c, fs, alpha = true) {
+    const gl = c.getContext("webgl", { alpha, premultipliedAlpha: true, antialias: false });
+    if (!gl) return null;
+    const sh = (t, s) => {
+      const x = gl.createShader(t);
+      gl.shaderSource(x, s);
+      gl.compileShader(x);
+      if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(x));
+      return x;
     };
-    const put = () => parts.forEach((e, i) => e.style.setProperty("--d", clamp3((cur - spans[i][0]) / (spans[i][1] - spans[i][0])).toFixed(4)));
-    const goal = () => {
-      const b = host.getBoundingClientRect(), tall = Math.min(b.height, innerHeight * 0.8);
-      return clamp3((innerHeight * 0.86 - b.top - b.height * 0.12) / (tall * 0.55 + innerHeight * 0.22));
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, "attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}"));
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "precision highp float;varying vec2 v;" + fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(p, "p");
+    gl.enableVertexAttribArray(l);
+    gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    const loc = {}, U = (n) => n in loc ? loc[n] : loc[n] = gl.getUniformLocation(p, n), units = {};
+    let dead = false;
+    return {
+      gl,
+      set(v) {
+        for (const k in v) {
+          const x = v[k], u = U(k);
+          if (typeof x === "number") gl.uniform1f(u, x);
+          else if (x.length === 2) gl.uniform2f(u, x[0], x[1]);
+          else if (x.length === 3) gl.uniform3f(u, x[0], x[1], x[2]);
+          else gl.uniform4f(u, x[0], x[1], x[2], x[3]);
+        }
+      },
+      tex(n, s, near = false) {
+        units[n] ??= [Object.keys(units).length, gl.createTexture()];
+        const [i, t] = units[n];
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s);
+        const f = near ? gl.NEAREST : gl.LINEAR;
+        for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+        gl.uniform1i(U(n), i);
+      },
+      draw() {
+        if (dead) return;
+        gl.viewport(0, 0, c.width, c.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      destroy() {
+        dead = true;
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
     };
-    const tick = () => {
-      const g = Math.max(cur, goal());
-      cur += (g - cur) * 0.09;
-      if (g - cur < 8e-4) cur = g;
-      put();
-      raf = cur < g && !dead ? requestAnimationFrame(tick) : 0;
+  }
+  function live(host, f) {
+    let raf = 0, on = false, last = 0, dead = false;
+    const tick = (n) => {
+      const dt = last ? Math.min(50, n - last) : 16;
+      last = n;
+      raf = 0;
+      if (f(n, dt) === false) {
+        last = 0;
+        return;
+      }
+      if (on && !dead) raf = requestAnimationFrame(tick);
     };
-    const kick = () => {
-      if (!raf && cur < 1 && !dead) raf = requestAnimationFrame(tick);
+    const wake = () => {
+      if (on && !raf && !dead) raf = requestAnimationFrame(tick);
     };
-    const re = () => {
-      size();
-      put();
-      kick();
-    };
-    size();
-    put();
-    host.classList.add("is-pulling");
-    kick();
-    addEventListener("scroll", kick, { passive: true });
-    addEventListener("resize", re);
-    return () => {
+    const io = new IntersectionObserver(([e]) => {
+      on = e.isIntersecting;
+      if (on) wake();
+      else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        last = 0;
+      }
+    }, { rootMargin: "10% 0px" });
+    io.observe(host);
+    const ro = new ResizeObserver(() => wake());
+    ro.observe(host);
+    addEventListener("scroll", wake, { passive: true });
+    addEventListener("resize", wake);
+    host.addEventListener("pointermove", wake, { passive: true });
+    return { wake, stop() {
       dead = true;
       cancelAnimationFrame(raf);
-      removeEventListener("scroll", kick);
+      io.disconnect();
+      ro.disconnect();
+      removeEventListener("scroll", wake);
+      removeEventListener("resize", wake);
+      host.removeEventListener("pointermove", wake);
+    } };
+  }
+  var canvas = (host, cls, first = true) => {
+    const c = document.createElement("canvas");
+    c.className = cls;
+    c.setAttribute("aria-hidden", "true");
+    first ? host.prepend(c) : host.append(c);
+    return c;
+  };
+  var fit = (c, max = 1.75) => {
+    const d = Math.min(devicePixelRatio || 1, max), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d);
+    if (!w || !h || c.width === w && c.height === h) return false;
+    c.width = w;
+    c.height = h;
+    return true;
+  };
+
+  // src/fx/sun.ts
+  var FS3 = `uniform sampler2D W,M;uniform vec2 res,wr,sun;uniform float len,asp,t,px;
+float arch(vec2 p){p.x=mod(p.x,1.)-.5;float r=.34;float b=smoothstep(r+.035,r-.035,abs(p.x));float top=smoothstep(r+.035,r-.035,length(vec2(p.x,min(p.y,0.))));return p.y>0.?b:top;}
+void main(){
+  vec2 uv=v; vec2 w=(uv-.5)*wr+.5; vec3 base=texture2D(W,vec2(mix(w.x,1.-wr.x*.5-.5+w.x,0.),w.y)).rgb;
+  vec2 a=vec2(1./asp,1.); vec3 m=texture2D(M,uv).rgb;
+  vec2 s=uv*vec2(asp,1.);
+  float lit=arch(vec2(s.x*.92-t*.55+s.y*sun.x*.55,(s.y-.30)*1.15+sun.y*.12)); lit=mix(.0,1.,lit);
+  float sh=0.,ss=0.; for(int i=1;i<=44;i++){float k=float(i)/44.; vec3 q=texture2D(M,uv+sun*a*len*k).rgb; float e=mix(q.r,q.b,k*.85); sh=max(sh,e*(1.-.42*k)); if(k<.34)ss=max(ss,q.g*(1.-k*1.4));}
+  float shade=clamp(max(sh,ss*.75),0.,1.);
+  vec3 cool=base*vec3(.70,.655,.625), warm=base*vec3(1.09,1.02,.90)+vec3(.02,.012,0.);
+  vec3 col=mix(cool,warm,lit*(1.-shade)); col=mix(col,col*vec3(.86,.85,.87),shade*(1.-lit)*.5);
+  float rim=clamp(m.r-texture2D(M,uv+sun*a*px*2.4).r,0.,1.), back=clamp(m.r-texture2D(M,uv-sun*a*px*3.).r,0.,1.);
+  vec3 ink=vec3(.030,.028,.027)+vec3(.05,.042,.032)*lit; ink+=rim*mix(vec3(.16,.13,.09),vec3(1.,.80,.46),lit); ink*=1.-back*.5;
+  vec3 gold=mix(vec3(.40,.28,.08),vec3(.60,.42,.13),lit); float gr=clamp(m.g-texture2D(M,uv+sun*a*px*1.5).g,0.,1.); gold+=gr*vec3(.55,.42,.2)*(.3+lit);
+  col=mix(col,gold,m.g); col=mix(col,ink,m.r); gl_FragColor=vec4(col,1.);
+}`;
+  function letters(el, box, x, d, stroke) {
+    const st = getComputedStyle(el), f = parseFloat(st.fontSize);
+    x.font = `${f * d}px ${st.fontFamily}`;
+    x.textBaseline = "alphabetic";
+    x.lineJoin = "round";
+    x.lineWidth = f * d * stroke;
+    const r = document.createRange(), m = x.measureText("x");
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const s = n.textContent;
+      for (let i = 0; i < s.length; i++) {
+        if (!s[i].trim()) continue;
+        r.setStart(n, i);
+        r.setEnd(n, i + 1);
+        const b = r.getBoundingClientRect();
+        const asc = m.fontBoundingBoxAscent ?? f * d * 0.9, desc = m.fontBoundingBoxDescent ?? f * d * 0.3;
+        const X = (b.left - box.left) * d, Y = (b.top - box.top + b.height / 2) * d + (asc - desc) / 2;
+        x.fillText(s[i], X, Y);
+        if (stroke) x.strokeText(s[i], X, Y);
+      }
+    }
+  }
+  function mountSun(host, wall) {
+    if (still()) return () => {
+    };
+    const c = canvas(host, "fx-fill"), q = quad(c, FS3);
+    if (!q) {
+      c.remove();
+      return () => {
+      };
+    }
+    const title = host.querySelector('[data-face="title"]'), sub = host.querySelector('[data-face="sub"]');
+    const mask = document.createElement("canvas");
+    let img = null, ready = false, dead = false, t0 = 0, mx = 0.5, my = 0.5, cx = 0.5, cy = 0.5, len = 0, asp = 1;
+    const build = () => {
+      const d = c.width / c.clientWidth, box = host.getBoundingClientRect();
+      asp = c.width / c.height;
+      mask.width = c.width;
+      mask.height = c.height;
+      const x = mask.getContext("2d");
+      x.fillStyle = "#000";
+      x.fillRect(0, 0, mask.width, mask.height);
+      x.globalCompositeOperation = "lighter";
+      const f = parseFloat(getComputedStyle(title).fontSize);
+      x.fillStyle = x.strokeStyle = "#f00";
+      letters(title, box, x, d, 0.014);
+      if (sub) {
+        x.fillStyle = x.strokeStyle = "#0f0";
+        letters(sub, box, x, d, 0.012);
+      }
+      x.filter = `blur(${f * d * 0.035}px)`;
+      x.fillStyle = x.strokeStyle = "#00f";
+      letters(title, box, x, d, 0.014);
+      x.filter = "none";
+      q.tex("M", mask);
+      len = f * 0.34 / host.clientHeight;
+      const ia = img.naturalWidth / img.naturalHeight;
+      q.set({ res: [c.width, c.height], wr: ia > asp ? [asp / ia, 1] : [1, ia / asp], asp, px: 1 / c.height * d });
+    };
+    const run2 = live(host, (n) => {
+      if (!ready || dead) return false;
+      if (fit(c)) build();
+      t0 ||= n;
+      const i = clamp2((n - t0) / 3400), e = 1 - Math.pow(1 - i, 3);
+      const b = host.getBoundingClientRect(), s = clamp2(-b.top / b.height, -0.2, 1);
+      cx += (mx - cx) * 0.05;
+      cy += (my - cy) * 0.05;
+      const az = 2.62 - e * 0.42 + (cx - 0.5) * -0.95 + s * -0.9, lift = 2.6 - e * 1.5 + (cy - 0.5) * -0.7 + s * 1.5;
+      q.set({ sun: [Math.cos(az), -Math.abs(Math.sin(az))], len: len * Math.max(0.35, lift), t: -1.1 + e * 1.1 + (cx - 0.5) * 0.35 + s * 0.9 });
+      q.draw();
+      return i < 1 || Math.abs(mx - cx) + Math.abs(my - cy) > 2e-3;
+    });
+    const move = (e) => {
+      const b = host.getBoundingClientRect();
+      mx = (e.clientX - b.left) / b.width;
+      my = (e.clientY - b.top) / b.height;
+    };
+    host.addEventListener("pointermove", move);
+    Promise.all([load2(wall), document.fonts.load('40px "Manufacturing Consent"'), document.fonts.load('40px "MonteCarlo"')]).then(([i]) => {
+      if (dead) return;
+      img = i;
+      q.tex("W", i);
+      ready = true;
+      fit(c);
+      build();
+      host.classList.add("is-sunlit");
+      run2.wake();
+    }).catch(() => off());
+    const re = () => {
+      if (ready) {
+        c.width = 1;
+        run2.wake();
+      }
+    };
+    addEventListener("resize", re);
+    const off = () => {
+      if (dead) return;
+      dead = true;
+      run2.stop();
+      q.destroy();
+      c.remove();
+      host.classList.remove("is-sunlit");
+      host.removeEventListener("pointermove", move);
       removeEventListener("resize", re);
-      host.classList.remove("is-pulling");
-      parts.forEach((e) => e.style.removeProperty("--d"));
+    };
+    return off;
+  }
+
+  // src/fx/pour.ts
+  var FS4 = `uniform sampler2D M,N;uniform float P,flo,tm;uniform vec2 part,L,ts;
+float T(vec4 m){return (m.r*65280.+m.g*255.)/65535.;}
+float cov(vec2 u){vec2 q=u*ts-.5,f=fract(q);q=(floor(q)+.5)/ts;vec2 d=1./ts;return mix(mix(texture2D(M,q).b,texture2D(M,q+vec2(d.x,0.)).b,f.x),mix(texture2D(M,q+vec2(0.,d.y)).b,texture2D(M,q+d).b,f.x),f.y);}
+vec3 ramp(float x){return x<.45?mix(vec3(.13,.075,.015),vec3(.70,.47,.14),x/.45):x<.8?mix(vec3(.70,.47,.14),vec3(.98,.82,.46),(x-.45)/.35):mix(vec3(.98,.82,.46),vec3(1.,.98,.90),(x-.8)/.2);}
+vec4 gold(vec2 u){
+  vec4 m=texture2D(M,u); vec3 r=texture2D(N,u).rgb; float t=T(m),c=cov(u),dt=P-t,on=smoothstep(0.,.004,dt);
+  vec2 n=(r.rg-.5)*2.; vec2 l=normalize(L-vec2(u.x,u.y*.35)+1e-4); float fl=length((L-vec2(u.x,u.y*.35))*vec2(1.,1.6));
+  float s=dot(-n,l)*.5+.5; float spec=pow(clamp(dot(-n,normalize(l+vec2(0.,-.35))),0.,1.),2.2);
+  float flat_=.64+.12*sin(u.x*19.+u.y*7.+L.x*5.)+.30*exp(-fl*fl*9.); float x=mix(flat_,s*.80+spec*.62+.10,clamp(length(n)*1.15,0.,.82)); x+=.22*exp(-fl*fl*7.);
+  vec3 col=ramp(clamp(x,0.,1.)); float hot=exp(-max(dt,0.)*13.)*on*step(P,1.4); vec3 fire=mix(vec3(1.,.28,.02),vec3(1.,.92,.66),smoothstep(.45,1.,hot)); col=mix(col,fire,clamp(hot*1.25,0.,1.));
+  float glow=r.b*(1.-c)*exp(-abs(dt)*11.)*step(.0001,t)*step(P,1.4)*smoothstep(-.06,.01,dt); vec3 g=vec3(1.,.42,.07)*glow*.95;
+  float al=c*on; return vec4(col*al+g,max(al,glow*.75));
+}
+void main(){ vec2 u=vec2(part.x+v.x*(part.y-part.x),v.y*(1.+flo)); if(u.y<=1.){gl_FragColor=gold(u);return;}
+  float k=(u.y-1.)/flo; vec2 q=vec2(u.x+sin(u.y*90.+tm)*.0006*k,0.87-(u.y-1.)*1.05); vec4 a=gold(q)+gold(q+vec2(0.,.004+.014*k))+gold(q-vec2(0.,.004+.014*k)); gl_FragColor=a/3.*.42*pow(1.-k,1.5); }`;
+  function mountPour(host, img) {
+    if (still()) return () => {
+    };
+    const words = host.querySelector("[data-cast]");
+    let qs = [], dead = false, P = 0, go = false, mx = 0.22, my = -0.1, lx = -0.3, ly = -0.1, wide = null, art = null;
+    const build = () => {
+      const w = innerWidth > 767;
+      if (w === wide) return;
+      wide = w;
+      qs.forEach((x) => {
+        x.q?.destroy();
+        x.c.remove();
+      });
+      qs = (w ? [[0, 1]] : [[0.022, 0.4205], [0.4225, 0.984]]).map(([a, b], i, all) => {
+        const c = canvas(words, "cast-gold", false), q = quad(c, FS4, true);
+        const flo = i === all.length - 1 ? 0.6 : 0;
+        if (q) {
+          q.tex("M", art[0], true);
+          q.tex("N", art[1]);
+          q.set({ part: [a, b], flo, ts: [art[0].naturalWidth, art[0].naturalHeight] });
+        }
+        if (!w && !i) c.style.width = "80%";
+        c.style.aspectRatio = String((b - a) * art[0].naturalWidth / (art[0].naturalHeight * (1 + flo)));
+        return { c, q };
+      });
+      if (qs.some((x) => !x.q)) off();
+    };
+    const run2 = live(host, (n, dt) => {
+      if (!art || dead) return false;
+      const b = words.getBoundingClientRect();
+      if (!go && b.top < innerHeight * 0.78) go = true;
+      if (go && P < 1.6) P += dt / (P < 1 ? 3600 : 1500);
+      const idle = P >= 1.6;
+      const sx = clamp2((innerHeight - b.top) / (innerHeight + b.height));
+      const tx = P < 1.1 ? P : mx, ty = my + (sx - 0.5) * -0.3;
+      lx += (tx - lx) * 0.07;
+      ly += (ty - ly) * 0.07;
+      for (const { c, q } of qs) {
+        fit(c, 2);
+        q.gl.clearColor(0, 0, 0, 0);
+        q.gl.clear(q.gl.COLOR_BUFFER_BIT);
+        q.set({ P, L: [lx, ly], tm: n * 16e-4 });
+        q.draw();
+      }
+      return !(idle && Math.abs(tx - lx) + Math.abs(ty - ly) < 2e-3);
+    });
+    const move = (e) => {
+      const b = words.getBoundingClientRect();
+      mx = (e.clientX - b.left) / b.width;
+      my = (e.clientY - b.top) / b.width - 0.05;
+    };
+    host.addEventListener("pointermove", move);
+    const re = () => {
+      if (art) {
+        build();
+        run2.wake();
+      }
+    };
+    addEventListener("resize", re);
+    Promise.all([load2(img("pour-map.webp")), load2(img("pour-relief.webp"))]).then((a) => {
+      if (dead) return;
+      art = a;
+      build();
+      if (!dead) {
+        host.classList.add("is-cast");
+        run2.wake();
+      }
+    }).catch(() => off());
+    const off = () => {
+      if (dead) return;
+      dead = true;
+      run2.stop();
+      qs.forEach((x) => {
+        x.q?.destroy();
+        x.c.remove();
+      });
+      host.classList.remove("is-cast");
+      host.removeEventListener("pointermove", move);
+      removeEventListener("resize", re);
+    };
+    return off;
+  }
+
+  // src/fx/leak.ts
+  var FS5 = `uniform sampler2D W;uniform vec2 wr,ptr;uniform float t,asp,heat,flood;
+float h(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.31);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return n(p)*.55+n(p*2.03+7.)*.28+n(p*4.1+3.)*.17;}
+void main(){
+  vec3 b=texture2D(W,(v-.5)*wr+.5).rgb; vec2 p=vec2(v.x*asp,v.y);
+  float w=fbm(p*.9+vec2(t*.05,-t*.03)); vec2 q=p+vec2(w,fbm(p*.8-t*.04))*.55;
+  float a=exp(-pow((q.x-.34-sin(t*.21)*.16+q.y*.55)*2.9,2.));
+  float c=exp(-pow((q.x-asp*.62+cos(t*.17)*.20-q.y*.42)*2.6,2.))*.95;
+  float e=exp(-pow(length((q-vec2(asp*.05+sin(t*.13)*.1,1.02))*vec2(.8,1.25))*1.25,2.));
+  float g=exp(-pow(length((v-ptr)*vec2(asp,1.))*1.9,2.))*.55;
+  float k=.78+heat*.5+flood*1.1; a*=k;c*=k;e*=k;g*=k;
+  float I=a+c*.8+e*.9+g; vec3 film=mix(vec3(.86,.22,.07),vec3(1.,.56,.17),smoothstep(.04,.42,I)); film=mix(film,vec3(1.,.90,.66),smoothstep(.42,1.05,I));
+  vec3 dusk=b*vec3(.80,.735,.68); vec3 col=1.-(1.-dusk)*(1.-clamp(film*min(I,1.15)*.80,0.,.97)); col=mix(col,col*vec3(1.,.90,.80),smoothstep(0.,.35,I)*(1.-smoothstep(.35,.9,I)));
+  col=mix(col,vec3(1.,.90,.66),flood*.30); col+=(h(v*917.+fract(t))-.5)*.022; gl_FragColor=vec4(col,1.);
+}`;
+  function mountLeak(host, wall) {
+    const none = { touch() {
+    }, flood() {
+    }, off() {
+    } };
+    const c = canvas(host, "fx-fill"), q = quad(c, FS5);
+    if (!q) {
+      c.remove();
+      return none;
+    }
+    const calm2 = still();
+    let ready = false, dead = false, heat = 0, fl = 0, want = 0, t = 14, px = 0.3, py = 0.4, gx = 0.3, gy = 0.4, ia = 1;
+    const run2 = live(host, (_, dt) => {
+      if (!ready) return false;
+      if (fit(c, 0.75)) {
+        const a = c.width / c.height;
+        q.set({ asp: a, wr: ia > a ? [a / ia, 1] : [1, ia / a] });
+      }
+      t += calm2 ? 0 : dt * 1e-3;
+      heat *= Math.pow(0.9986, dt);
+      fl += (want - fl) * 0.03;
+      gx += (px - gx) * 0.04;
+      gy += (py - gy) * 0.04;
+      q.set({ t, heat, flood: fl, ptr: [gx, gy] });
+      q.draw();
+      return calm2 ? false : void 0;
+    });
+    const move = (e) => {
+      const b = host.getBoundingClientRect();
+      px = (e.clientX - b.left) / b.width;
+      py = (e.clientY - b.top) / b.height;
+    };
+    host.addEventListener("pointermove", move);
+    load2(wall).then((i) => {
+      if (dead) return;
+      ia = i.naturalWidth / i.naturalHeight;
+      q.tex("W", i);
+      ready = true;
+      host.classList.add("is-leaking");
+      run2.wake();
+    }).catch(() => {
+      c.remove();
+    });
+    return { touch() {
+      heat = Math.min(1.5, heat + 0.5);
+      run2.wake();
+    }, flood(on) {
+      want = on ? 1 : 0;
+      run2.wake();
+    }, off() {
+      dead = true;
+      run2.stop();
+      q.destroy();
+      c.remove();
+      host.classList.remove("is-leaking");
+      host.removeEventListener("pointermove", move);
+    } };
+  }
+  function signWall(name, value) {
+    const c = [...value].slice(0, 14), old = name.childElementCount;
+    if (!c.length) {
+      name.textContent = "";
+      return;
+    }
+    name.replaceChildren(...c.map((ch, i) => {
+      const s = document.createElement("span");
+      s.className = i >= old ? "js-puff" : "";
+      s.textContent = ch === " " ? " " : ch;
+      return s;
+    }));
+    const wall = name.parentElement;
+    name.style.fontSize = "160px";
+    name.style.fontSize = `${Math.min(wall.clientHeight * 0.6, 160 * wall.clientWidth * 0.86 / Math.max(300, name.offsetWidth)).toFixed(0)}px`;
+  }
+
+  // src/fx/wear.ts
+  function mountWear(host) {
+    const figs = [...host.querySelectorAll("[data-fig]")], names = [...host.querySelectorAll("[data-name-to]")];
+    let cur = -1, hold = false, z = 1;
+    const calm2 = still();
+    if (!calm2) host.classList.add("is-live");
+    const show = (i) => {
+      if (i === cur) return;
+      cur = i;
+      figs.forEach((f, k) => {
+        if (k === i) {
+          f.style.zIndex = String(++z);
+          f.classList.remove("is-on");
+          void f.offsetWidth;
+          f.classList.add("is-on");
+        }
+      });
+      names.forEach((n, k) => n.classList.toggle("is-on", k === i));
+    };
+    const scroll = () => {
+      if (hold) return;
+      const b = host.getBoundingClientRect();
+      show(calm2 ? 0 : Math.min(figs.length - 1, Math.floor(clamp2(-b.top / Math.max(1, b.height - innerHeight)) * figs.length * 0.999)));
+    };
+    const on = names.map((n, i) => {
+      const a = () => {
+        hold = true;
+        show(i);
+      }, o = () => {
+        hold = false;
+      };
+      n.addEventListener("pointerenter", a);
+      n.addEventListener("focus", a);
+      n.addEventListener("pointerleave", o);
+      n.addEventListener("blur", o);
+      return () => {
+        n.removeEventListener("pointerenter", a);
+        n.removeEventListener("focus", a);
+        n.removeEventListener("pointerleave", o);
+        n.removeEventListener("blur", o);
+      };
+    });
+    scroll();
+    addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", scroll);
+      on.forEach((f) => f());
+      host.classList.remove("is-live");
+    };
+  }
+  function mountPics(root) {
+    if (still()) return () => {
+    };
+    const p = [...root.querySelectorAll(".pic-img")];
+    let raf = 0;
+    const run2 = () => {
+      raf = 0;
+      for (const i of p) {
+        const b = i.parentElement.getBoundingClientRect();
+        if (b.bottom < -80 || b.top > innerHeight + 80) continue;
+        const k = clamp2((innerHeight - b.top) / (innerHeight + b.height));
+        i.style.transform = `scale(${(1.16 - 0.1 * k).toFixed(4)}) translateY(${((k - 0.5) * -3.4).toFixed(2)}%)`;
+      }
+    };
+    const kick = () => {
+      raf ||= requestAnimationFrame(run2);
+    };
+    run2();
+    addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick);
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener("scroll", kick);
+      removeEventListener("resize", kick);
     };
   }
 
@@ -578,14 +1043,14 @@ gl_FragColor=vec4(ink*a,a);}`;
   var A = (n) => window.RO_ASSETS?.[n] ?? `img/${n}`;
   var $ = (s, r = document) => r.querySelector(s);
   var $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  var still = calm();
-  var clamp2 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  var still2 = calm();
+  var clamp3 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   var tween = (ms, delay, f, done) => {
     let t0 = 0;
     const e = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const step = (n) => {
       t0 ||= n + delay;
-      const t = clamp2((n - t0) / ms);
+      const t = clamp3((n - t0) / ms);
       f(e(t));
       t < 1 ? requestAnimationFrame(step) : done?.();
     };
@@ -627,7 +1092,7 @@ gl_FragColor=vec4(ink*a,a);}`;
   }
   {
     const host = $("[data-spray]"), im = host?.querySelector("img"), script = $("[data-script]");
-    if (host && im && !still) {
+    if (host && im && !still2) {
       const c = canvasIn(host);
       im.style.opacity = "0";
       if (script) script.style.clipPath = "inset(-20% 100% -20% 0)";
@@ -657,7 +1122,7 @@ gl_FragColor=vec4(ink*a,a);}`;
   }
   {
     const o = $("[data-orn]");
-    if (o && !still) {
+    if (o && !still2) {
       o.style.clipPath = "inset(-10% 50%)";
       tween(1100, 3e3, (v) => {
         o.style.clipPath = `inset(-10% ${50 - v * 50}%)`;
@@ -668,7 +1133,7 @@ gl_FragColor=vec4(ink*a,a);}`;
   }
   {
     const sec = $("[data-sew]"), im = sec?.querySelector("img"), txt = $(".sewn-text") ?? sec?.querySelector("div > div");
-    if (sec && im && !still) {
+    if (sec && im && !still2) {
       const pin = im.parentElement;
       const io = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;
@@ -688,7 +1153,7 @@ gl_FragColor=vec4(ink*a,a);}`;
           let cur = 0, raf = 0, shone = false;
           const goal = () => {
             const b = sec.getBoundingClientRect();
-            return clamp2((-b.top + innerHeight * 0.25) / ((b.height - innerHeight) * 0.9 + innerHeight * 0.25));
+            return clamp3((-b.top + innerHeight * 0.25) / ((b.height - innerHeight) * 0.9 + innerHeight * 0.25));
           };
           const tick = () => {
             const g = goal();
@@ -714,16 +1179,6 @@ gl_FragColor=vec4(ink*a,a);}`;
       io.observe(sec);
     }
   }
-  if (!still) $$("[data-write]").forEach((p) => {
-    p.classList.add("js-write");
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) {
-        io.disconnect();
-        p.classList.add("is-in");
-      }
-    }, { threshold: 0.38 });
-    setTimeout(() => io.observe(p), scrollY < 40 && $("[data-spray]") ? 2600 : 0);
-  });
   $$("[data-threads]").forEach((host) => {
     const c = document.createElement("canvas");
     c.className = "js-threads";
@@ -771,7 +1226,7 @@ gl_FragColor=vec4(ink*a,a);}`;
     };
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting;
-      if (on && !raf && !still) raf = requestAnimationFrame(tick);
+      if (on && !raf && !still2) raf = requestAnimationFrame(tick);
     }).observe(c);
     host.addEventListener("pointermove", (e) => {
       const r = c.getBoundingClientRect();
@@ -797,7 +1252,7 @@ gl_FragColor=vec4(ink*a,a);}`;
         let off = -step * 0.4, v = 0, last = scrollY, raf = 0;
         const put = () => path.setAttribute("startOffset", `${(off % step + step) % step - step}px`);
         put();
-        if (still) return;
+        if (still2) return;
         const tick = () => {
           v *= 0.93;
           off -= v;
@@ -809,7 +1264,7 @@ gl_FragColor=vec4(ink*a,a);}`;
           last = scrollY;
           const b = host.getBoundingClientRect();
           if (b.top > innerHeight || b.bottom < 0) return;
-          v = clamp2(v + d * 0.045, -26, 26);
+          v = clamp3(v + d * 0.045, -26, 26);
           if (!raf) raf = requestAnimationFrame(tick);
         });
       });
@@ -817,7 +1272,7 @@ gl_FragColor=vec4(ink*a,a);}`;
   }
   {
     const sec = $("[data-captions]"), host = $("[data-tag]");
-    if (sec && host && !still) {
+    if (sec && host && !still2) {
       const cap = $(".shift-caption", sec), caps = sec.dataset.captions.split("|"), im = host.querySelector("img");
       im.style.opacity = "0";
       sec.classList.add("js-live");
@@ -836,10 +1291,36 @@ gl_FragColor=vec4(ink*a,a);}`;
     }
   }
   {
-    const host = $("[data-thread]");
-    if (host && !still) mountThread(host);
+    const on = (a, f) => $$(`[data-${a}]`).forEach((h) => {
+      try {
+        f(h);
+      } catch (e) {
+        console.warn(a, e);
+      }
+    });
+    on("sun", (h) => mountSun(h, A("plaster.webp")));
+    on("pour", (h) => mountPour(h, A));
+    on("wear", (h) => mountWear(h));
+    mountPics(document);
+    on("chain", (h) => {
+      if (still2) return;
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const s = document.createElement("script");
+        s.src = "chain.js";
+        s.onload = () => window.ROChain?.(h);
+        document.head.append(s);
+      }, { rootMargin: "150% 0px" });
+      io.observe(h);
+    });
   }
-  if (!still) $$("[data-word]").forEach((h) => {
+  var leak = null;
+  {
+    const h = $("[data-leak]");
+    if (h) leak = mountLeak(h, A("plaster.webp"));
+  }
+  if (!still2) $$("[data-word]").forEach((h) => {
     const id = h.dataset.word;
     if (id === "loyalty") return;
     const L = $$("path", h);
@@ -857,7 +1338,7 @@ gl_FragColor=vec4(ink*a,a);}`;
         s.style.transitionDuration = ".12s";
       });
       onScroll(() => {
-        const o = clamp2((h.getBoundingClientRect().top - innerHeight * 0.3) / (innerHeight * 0.6));
+        const o = clamp3((h.getBoundingClientRect().top - innerHeight * 0.3) / (innerHeight * 0.6));
         L.forEach((s, i) => {
           const d = o * k[i % 9];
           s.style.transform = d ? `translateY(${d * 78}px) rotate(${d * 7}deg)` : "";
@@ -867,7 +1348,7 @@ gl_FragColor=vec4(ink*a,a);}`;
   });
   {
     const host = $("[data-print]"), im = host?.querySelector("img");
-    if (host && im && !still) {
+    if (host && im && !still2) {
       const c = canvasIn(host), s = host.dataset.print;
       createReveal(c, { kind: "print", before: A(`${s}-blank.webp`), after: A(`${s}-back.webp`), map: A(`${s}-map.png`) }).then((r) => {
         if (!r) {
@@ -927,7 +1408,7 @@ gl_FragColor=vec4(ink*a,a);}`;
       const go = (t, vel = v) => {
         to = t;
         mark();
-        if (still) {
+        if (still2) {
           a = to;
           put();
           turn.style.filter = "";
@@ -1120,7 +1601,7 @@ gl_FragColor=vec4(ink*a,a);}`;
         const num = $("[data-qty]"), err = $("[data-size-error]");
         let q = 1;
         const set = (n) => {
-          q = clamp2(n, 1, 9);
+          q = clamp3(n, 1, 9);
           num.textContent = String(q);
         };
         $("[data-less]")?.addEventListener("click", () => set(q - 1));
@@ -1147,22 +1628,11 @@ gl_FragColor=vec4(ink*a,a);}`;
   {
     const name = $("[data-name]"), first = $("[data-form=list] [name=first]");
     if (name && first) {
-      const hint = name.textContent;
       first.addEventListener("input", () => {
-        const c = [...first.value].slice(0, 14), old = name.querySelectorAll("span").length;
-        name.classList.toggle("has-name", !!c.length);
-        name.style.fontSize = c.length ? `min(${Math.min(19, 92 / Math.max(4, c.length * 0.62)).toFixed(1)}cqw, 15rem)` : "";
-        if (!c.length) {
-          name.textContent = hint;
-          return;
-        }
-        name.replaceChildren(...c.map((ch, i) => {
-          const s = document.createElement("span");
-          s.className = i >= old ? "js-puff" : "";
-          s.textContent = ch === " " ? " " : ch;
-          return s;
-        }));
+        leak?.touch();
+        signWall(name, first.value);
       });
+      addEventListener("resize", () => signWall(name, first.value));
     }
     $$("[data-form]").forEach((f) => {
       const done = f.parentElement.querySelector("[data-done]");
@@ -1186,13 +1656,17 @@ gl_FragColor=vec4(ink*a,a);}`;
         if (bad) return bad.focus();
         f.hidden = true;
         if (done) done.hidden = false;
-        if (f.dataset.form === "list") name?.classList.add("is-gold");
+        if (f.dataset.form === "list") {
+          name?.classList.add("is-gold");
+          leak?.flood(true);
+        }
       });
       done?.querySelector("[data-again]")?.addEventListener("click", () => {
         f.reset();
         f.hidden = false;
         done.hidden = true;
         name?.classList.remove("is-gold");
+        leak?.flood(false);
         first?.dispatchEvent(new Event("input"));
       });
     });

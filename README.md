@@ -11,7 +11,7 @@ Design preview for RightOne, premium streetwear from Cape Town. Nothing can be b
 
 ## Replacing placeholders
 - **Prices:** set `price` for each tee in `src/data.ts`, as a number in rand. It updates everywhere.
-- **Photos:** search for `<Placeholder` in `src/pages`. Each one says which photo belongs there.
+- **Photos:** every stand-in photo is `public/img/photo-*.webp` and `public/img/wear-*.webp`. Save the real one under the same name, then delete its tag (`<Photo` in `src/pages`, `pic(` in `gridline-src/pages.ts`). The tees were rendered in Blender from the supplied prints. The three Values photos are enlarged from Wayne's mockup.
 - **Fabric, fit, delivery, policies:** search for `<Todo>` in `src/pages`.
 - **Search engines:** the preview is hidden from them. Remove the `robots` line in `index.html`, `react.html` and the pages in `gridline/` at launch.
 
@@ -27,7 +27,9 @@ See `COMPONENTS.md` for the React Bits pieces and `NOTICE.md` for licences.
 ### Temporary preview link
 Connect this repository to a static host (Cloudflare Pages, Netlify or Vercel), branch `main`, no build command, and serve the `gridline` folder. `_headers` (Cloudflare, Netlify) and `vercel.json` (Vercel) let Gridline import the link and ask search engines not to list it. Remove the `X-Robots-Tag` line in `gridline-src/host/` and `gridline/` when the real site launches.
 
-## The two big scenes
+## The big scenes
 - `src/paint.ts` is the spray can on the About page. It follows the centre line of each letter (`src/strokes.ts`), rolls over old names, and sprays the supplied logo through a stencil.
-- `src/thread.ts` is the values strip on the home page. One gold thread goes round Wayne's three words, the same ivory and gold as the emblem. Its path is in `src/values-strip.json`.
-Both versions of the site use the same two files. With reduced motion on, they show the finished logo and the finished strip.
+- `src/fx/chain.ts` is the values strip on the home page: Wayne's three words as nameplates on one gold chain (three.js, loaded only when the section is near).
+- `src/fx/sun.ts` is the low sun on the Values page heading. `src/fx/pour.ts` pours Wayne's script in gold. `src/fx/leak.ts` is the light leak behind the Righteous List. `src/fx/wear.ts` changes the tee at the end of Our Story.
+- Their HTML is in `src/scenes.ts` and their styles in `src/scenes.css`, shared by both versions. Run `node gridline-src/build.mjs` before `npm run build`.
+Both versions of the site use the same two files. With reduced motion on, they show every section finished and still.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'; import { animate } from 'motion/react';
-import { createReveal, calm, type Reveal } from '../reveal'; import { img } from '../data'; import { Link } from '../router';
+import { mountLeak, signWall, type Leak } from '../fx/leak'; import { createReveal, calm, type Reveal } from '../reveal'; import { img } from '../data'; import { Link } from '../router';
 /** The supplied RightOne lettering, sprayed onto the wall once, then left alone. */
 export function SprayMark() {
   const cv = useRef<HTMLCanvasElement>(null); const [s, set] = useState<'wait' | 'live' | 'done'>(() => calm() ? 'done' : 'wait');
@@ -33,8 +33,9 @@ export function SewnEmblem() {
 export function RighteousList() {
   const [name, setName] = useState(''); const [sent, setSent] = useState(false); const [err, setErr] = useState('');
   const submit = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); const m = String(f.get('email') || ''); if (!/^\S+@\S+\.\S+$/.test(m)) return setErr('Enter your email address, like name@example.com.'); if (!f.get('ok')) return setErr('Tick the box so we know you want these emails.'); setErr(''); setSent(true); };
-  const letters = [...(name || '')].slice(0, 14);
-  return <section className="list" id="list"><div className="list-wall" aria-hidden="true"><p className={`bl list-name ${sent ? 'list-gold' : ''}`} style={{ fontSize: `min(${(letters.length ? Math.min(19, 92 / Math.max(4, letters.length * .62)) : 11).toFixed(1)}cqw, 15rem)` }}>{letters.length ? letters.map((c, i) => <span key={i + c}>{c === ' ' ? ' ' : c}</span>) : <i>Your name here</i>}</p></div>
+  const sec = useRef<HTMLElement>(null), wall = useRef<HTMLParagraphElement>(null), leak = useRef<Leak | null>(null);
+  useEffect(() => { const l = leak.current = mountLeak(sec.current!, img('plaster.webp')); return () => l.off(); }, []); useEffect(() => { signWall(wall.current!, name); if (name) leak.current?.touch(); }, [name]); useEffect(() => leak.current?.flood(sent), [sent]);
+  return <section ref={sec} className="list" id="list"><div className="list-wall" aria-hidden="true"><p ref={wall} className={`bl list-name ${sent ? 'is-gold' : ''}`} /></div>
     <div className="list-form"><h2 className="bl">The Righteous List</h2>
       {sent ? <div className="list-done" role="status"><p>That works. This is a preview, so nothing was sent or saved. Once the email service is connected, this is where you’ll see that you’re on the list.</p><button className="btn" onClick={() => { setSent(false); setName(''); }}>Start again</button></div> :
       <form onSubmit={submit} noValidate><p>Be the first to hear about new collections, upcoming drops and RightOne updates.</p>

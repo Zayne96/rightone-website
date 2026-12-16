@@ -1,24 +1,13 @@
 // Writes the Gridline edition: one plain HTML file per page. Run: node gridline-src/build.mjs
 import { readFileSync } from 'node:fs';
 import { tees, sizes, chart, nav, socials, values, type Tee } from '../src/data.ts';
+import { strip as valuesStrip, sunHead, pour, wear, pic, type Paths } from '../src/scenes.ts';
 import { siFacebook, siInstagram, siTiktok, siYoutube } from 'simple-icons';
 const icon: Record<string, { path: string }> = { Instagram: siInstagram, Facebook: siFacebook, TikTok: siTiktok, YouTube: siYoutube };
 const svg = (n: string) => { const [, w, h] = /viewBox="\S+ \S+ (\S+) (\S+)"/.exec(readFileSync(new URL(`../public/img/${n}.svg`, import.meta.url), 'utf8'))!; return `<img class="mark" src="img/${n}.svg" width="${Math.round(+w)}" height="${Math.round(+h)}" alt="">`; };
 const file: Record<string, string> = { '/': 'index.html', '/shop': 'shop.html', '/about': 'about.html', '/values': 'values.html', '/contact': 'contact.html' };
 const price = (cls = '') => `<p class="${cls ? cls + ' ' : ''}price"><span class="price-amount">R000</span> <span class="price-note">Placeholder price</span></p>`.replace('</span> <span', '</span><span');
-const art: Record<string, string> = {
-  back: '<path d="M150 62 Q200 88 250 62 L318 88 L378 196 L318 226 L302 196 L306 384 L94 384 L98 196 L82 226 L22 196 L82 88 Z" stroke-width="1.6"/><path d="M155 74 Q200 98 245 74 L311 99 L363 192 L323 212 L291 160 L295 373 L105 373 L109 160 L77 212 L37 192 L89 99 Z" stroke-width="1.1" stroke-dasharray="7 5"/><path d="M200 150 V330 M194 160 L200 148 L206 160 M194 320 L200 332 L206 320" stroke-width="1.1"/><rect x="140" y="112" width="120" height="150" stroke-dasharray="2 5"/>',
-  detail: Array.from({ length: 15 }, (_, i) => `<path d="M${40 + i * 22} 60 V360" stroke-width=".7" opacity=".5"/>`).join('') + Array.from({ length: 14 }, (_, i) => `<path d="M40 ${60 + i * 23} H348" stroke-width=".7" opacity=".5"/>`).join('') + '<circle cx="194" cy="210" r="92" stroke-width="1.6"/><circle cx="194" cy="210" r="82" stroke-width="1.1" stroke-dasharray="7 5"/>',
-  scene: '<path d="M70 384 V190 A90 90 0 0 1 250 190 V384" stroke-width="1.6"/><path d="M84 384 V190 A76 76 0 0 1 236 190 V384" stroke-width="1.1" stroke-dasharray="7 5"/><path d="M292 384 V96 H352 V384 M280 96 H364 M280 82 H364 M304 110 V384 M322 110 V384 M340 110 V384" stroke-width="1.1"/><path d="M30 384 H380" stroke-width="1.6"/>'
-};
-const ph = (cls: string, shape: string, what: string, note: string, dark = false) => `<figure class="${cls} ph${dark ? ' ph-dark' : ''}">
-  <svg class="ph-art" viewBox="0 0 400 420" fill="none" stroke="currentColor" aria-hidden="true">${art[shape]}</svg>
-  <figcaption class="ph-cap${dark ? ' ph-cap-dark' : ''}">
-    <span class="ph-tag${dark ? ' ph-tag-dark' : ''}">Placeholder</span>
-    <span class="ph-what">${what}</span>
-    <span class="ph-note${dark ? ' ph-note-dark' : ''}">${note}</span>
-  </figcaption>
-</figure>`;
+const P: Paths = { img: n => `img/${n}`, to: r => { const [a, h] = r.split('#'), f = a.startsWith('/shop/') ? a.slice(6) + '.html' : file[a || '/']; return f + (h ? '#' + h : ''); } };
 const todo = (t: string, cls = '') => `<div class="${cls ? cls + ' ' : ''}todo">
   <span class="ph-tag">Placeholder</span>
   <p>${t}</p>
@@ -27,9 +16,8 @@ const social = (cls = '') => `<ul class="${cls ? cls + ' ' : ''}socials">
 ${socials.map(([n, u]) => `  <li><a class="social" href="${u}" target="_blank" rel="noreferrer" aria-label="RightOne on ${n}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${icon[n].path}" fill="currentColor"/></svg></a></li>`).join('\n')}
 </ul>`;
 const drawn = (id: string, dark: boolean) => readFileSync(new URL(`../public/img/word-${id}${dark ? '-bone' : ''}.svg`, import.meta.url), 'utf8').replace('<svg ', `<svg class="value-img value-img-${id}" role="img" aria-label="${id[0].toUpperCase() + id.slice(1)}" `);
-const STAR = '<svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg>';
 const strip = JSON.parse(readFileSync(new URL('../src/values-strip.json', import.meta.url), 'utf8'));
-const sewnWord = (id: string, word: string) => { const o = strip[id], d = [...readFileSync(new URL(`../public/img/word-${id}.svg`, import.meta.url), 'utf8').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]); return `<svg class="vals-word vals-${id}" viewBox="0 0 ${o.w} ${o.h}" role="img" aria-label="${word}" data-pull="word"><g fill="currentColor" fill-rule="evenodd" transform="translate(${o.dx} ${o.dy}) scale(${o.k})">${d.map(x => `<path d="${x}"/>`).join('')}</g><g class="vals-gold" fill="none" stroke="#C9A74C" stroke-width="7" stroke-linejoin="round"><path pathLength="1" d="${o.t}"/><path pathLength="1" d="${o.b}"/></g></svg>`; };
+for (const id in strip) strip[id].d = [...readFileSync(new URL(`../public/img/word-${id}.svg`, import.meta.url), 'utf8').matchAll(/<path d="([^"]+)"/g)].map(m => m[1]);
 const header = (cur: string) => `<div class="strip"><span>Stay True.</span><svg class="star" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 6.3 3.7 10 5 6.3 6.3 5 10 3.7 6.3 0 5 3.7 3.7Z" fill="currentColor"/></svg><span>Stay Righteous.</span></div>
 <header class="head" data-head>
   <a class="skip" href="#main">Skip to content</a>
@@ -95,10 +83,6 @@ ${footer}
 </body>
 </html>
 `;
-const couplet = `<div class="said-lines" data-write>
-  <p class="said-top bl">Sprayed on concrete.</p>
-  <p class="said-end bl">Stitched into fabric.</p>
-</div>`;
 const storyLine = '<p class="story-line bl">Before RightOne was stitched into fabric, it was sprayed onto concrete.</p>';
 const wayne = 'Wayne, founder of RightOne, in a black tee with a silver cross, in front of stone arches';
 const home = page('RightOne | Premium streetwear from Cape Town', '/', `<div class="opening">
@@ -117,9 +101,6 @@ const home = page('RightOne | Premium streetwear from Cape Town', '/', `<div cla
     <p class="hero-text">Premium streetwear<br>for a higher standard.</p>
     <a class="hero-btn btn" href="shop.html">Shop the Collection</a>
   </div>
-</section>
-<section class="said">
-${couplet}
 </section>
 </div>
 <section class="sewn" data-sew>
@@ -155,23 +136,11 @@ ${tees.map((t, i) => `    <li class="rail-item${i === 0 ? ' rail-first' : ''}${i
     <h2 class="worn-title bl">Worn from behind</h2>
     <p class="worn-copy">Most people will read these tees after you’ve walked past.</p>
   </div>
-  ${ph('worn-a', 'back', 'Stand for Something, worn from behind', 'Full length, low sun, portrait')}
-  ${ph('worn-b', 'back', 'Respect, worn from behind', 'Shoulders up, portrait')}
-  ${ph('worn-c', 'detail', 'Cool Calm Collected, print close-up', 'Fabric and ink texture')}
+  ${pic(P, 'worn-a', 'photo-home-stand.webp', 1000, 1364, 'Stand for Something tee, seen from behind in low sun')}
+  ${pic(P, 'worn-b', 'photo-home-respect.webp', 935, 1105, 'Respect tee across the shoulders')}
+  ${pic(P, 'worn-c', 'photo-home-print.webp', 900, 1170, 'Cool Calm Collected print on taupe cotton, close up')}
 </section>
-<section class="vals" data-thread>
-  <h2 class="sr">Our values</h2>
-  <ul class="vals-list" role="list">
-${values.map((v, i) => `    <li class="vals-item" style="--l:${strip[v.id].l};--r:${strip[v.id].r}">
-${i ? `      <span class="vals-star" data-pull="star">${STAR}</span>\n` : ''}      <span class="vals-tie" data-pull="tie"></span>
-      <a class="vals-link" href="values.html#${v.id}">
-        ${sewnWord(v.id, v.word)}
-        <span class="vals-text">${v.line.includes('. ') ? v.line.replace('. ', '.<br>') : v.line.replace(' carry', '<br>carry')}</span>
-      </a>
-      <span class="vals-tie vals-tie-out" data-pull="tie"></span>
-    </li>`).join('\n')}
-  </ul>
-</section>
+${valuesStrip(P, strip)}
 <section class="founder">
   <figure class="founder-pic">
     <img class="founder-img" src="img/wayne.webp" width="1122" height="1402" loading="lazy" alt="${wayne}">
@@ -187,9 +156,9 @@ ${i ? `      <span class="vals-star" data-pull="star">${STAR}</span>\n` : ''}   
 <div class="arch" aria-hidden="true" data-arch>
   <svg class="arch-svg" viewBox="0 0 1440 300"><path id="arch-path" d="M-120,290 Q720,40 1560,290" fill="none" stroke="none"/><text xml:space="preserve"><textPath href="#arch-path">Stay True. Stay Righteous.   Stay True.</textPath></text></svg>
 </div>
-<section class="list" id="list">
+<section class="list" id="list" data-leak>
   <div class="list-wall" aria-hidden="true">
-    <p class="list-name bl" data-name>Your name here</p>
+    <p class="list-name bl" data-name></p>
   </div>
   <div class="list-form">
     <h2 class="list-title bl">The Righteous List</h2>
@@ -285,10 +254,10 @@ ${sizes.map(s => `        <label class="size-opt"><input class="size-radio" type
   </div>
 </section>
 <section class="more" aria-label="More photos">
-  ${ph('more-a', 'back', `${t.name}, worn from behind`, 'Portrait photo')}
-  ${ph('more-b', 'detail', 'Print close-up', 'Ink texture')}
-  ${ph('more-c', 'detail', 'Collar and crown neck label', 'Inside the neck')}
-  ${ph('more-d', 'scene', `${t.name}, on location`, 'Landscape photo')}
+  ${pic(P, 'more-a', `photo-${t.slug}-worn.webp`, 1000, 1250, `${t.name} tee, worn, from behind`)}
+  ${pic(P, 'more-b', `photo-${t.slug}-print.webp`, 900, 1080, `${t.name} print, close up`)}
+  ${pic(P, 'more-c', `photo-${t.slug}-collar.webp`, 1200, 900, `${t.name} tee, collar and crown neck label`)}
+  ${pic(P, 'more-d', `photo-${t.slug}-place.webp`, 1500, 844, `${t.name} tee in front of stone arches`)}
 </section>
 <a class="next" href="${next.slug}.html">
   <span class="next-label">Next tee</span>
@@ -331,40 +300,25 @@ const about = page('Our Story | RightOne', '/about', `<section class="shift" dat
       <p>In 2023, that journey became <b>RightOne</b>.</p>
       <p>Today, from Cape Town, Wayne is bringing it to life through premium streetwear rooted in the culture that first inspired him. The ambition is personal: to create clothing people feel connected to, with a visual identity they recognise and values they share.</p>
     </div>
-    ${ph('story-ph', 'scene', 'Durban, RytOne tags or early sketches', 'Anything from the archive, even phone scans')}
+    ${pic(P, 'story-ph', 'photo-durban.webp', 1400, 1120, 'RytOne sprayed on a concrete wall in the shadow of a palm', 'Placeholder illustration, not an archive photo')}
   </div>
   <div class="story-c prose">
     <p>RightOne is for people finding their own direction. People who remember who stood beside them. People with ambitions worth pursuing and principles worth keeping as they grow.</p>
     <p>A dream that began during Wayne’s student days now carries an invitation: bring your own story, your own ambition and your own reasons for staying true.</p>
   </div>
 </section>
-<section class="close">
-  <h2 class="close-title bl">Wear a name that means something to you.</h2>
-  <p class="close-script sc">Stay True. Stay Righteous.</p>
-  <div class="close-btns">
-    <a class="close-btn btn btn-gold" href="shop.html">Shop the Collection</a>
-    <a class="close-btn btn btn-line" href="index.html#list">Join the Righteous List</a>
-  </div>
-</section>`);
-const photo = ['Respect: two people greeting each other', 'Loyalty: friends together on the steps', 'Integrity: hands finishing a garment'];
-const valuesPage = page('Our Values | RightOne', '/values', `<header class="values-head">
-  <h1 class="story-title bl">Our Values</h1>
-  <p class="story-sub sc">A standard for life.</p>
-</header>
+${wear(P)}`);
+const photo = ['Two men greeting each other with a handshake in front of a stone building', 'Three friends laughing together on stone steps', 'Hands checking the collar of a cream tee beside scissors and a tape measure'];
+const valuesPage = page('Our Values | RightOne', '/values', `${sunHead()}
 ${values.map((v, i) => { const d = i === 1; return `<section class="value${d ? ' value-dark' : ''}" id="${v.id}"${d ? ' data-threads="0.5"' : ''}>
   <h2 class="value-word" data-word="${v.id}">${drawn(v.id, d)}</h2>
   <p class="value-line${d ? '-left' : ''} sc">${v.line}</p>
   <div class="value-prose${d ? '-left' : ''} prose">
 ${v.body.map(b => `    <p>${b}</p>`).join('\n')}
   </div>
-  ${ph(`value-ph${d ? '-right' : ''}`, i === 2 ? 'detail' : 'scene', photo[i], 'The photo from the mockup, as a separate file', d)}
+${pic(P, `value-ph${d ? '-right' : ''}`, `photo-value-${v.id}.webp`, 1600, 1000, photo[i], 'From Wayne’s mockup')}
 </section>`; }).join('\n')}
-<section class="close">
-  <p class="close-script-big sc">Stay True. Stay Righteous.</p>
-  <div class="close-btns">
-    <a class="close-btn btn btn-gold" href="shop.html">Shop the Collection</a>
-  </div>
-</section>`);
+${pour(P)}`);
 const contact = page('Contact | RightOne', '/contact', `<section class="contact">
   <div class="contact-text">
     <h1 class="contact-title bl">Contact</h1>

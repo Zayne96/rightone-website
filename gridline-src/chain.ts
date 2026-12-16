@@ -1,0 +1,3 @@
+// The gold nameplate chain on the home page. Loaded by site.js only when the section is near. Uses three.js (MIT).
+import { mountChain, type ChainData } from '../src/fx/chain'; import strip from '../src/values-strip.json'; import respect from '../public/img/word-respect.svg'; import loyalty from '../public/img/word-loyalty.svg'; import integrity from '../public/img/word-integrity.svg';
+const svg: Record<string, string> = { respect, loyalty, integrity }; (window as any).ROChain = (h: HTMLElement) => mountChain(h, Object.fromEntries(Object.entries(strip).map(([k, v]) => [k, { ...v, d: [...svg[k].matchAll(/<path d="([^"]+)"/g)].map(m => m[1]) }])) as ChainData);
